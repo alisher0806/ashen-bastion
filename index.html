@@ -94,6 +94,7 @@ try{
        new Set(save.equipped).size!==3||save.equipped.some(i=>!Number.isInteger(i)||i<0||i>7))save.equipped=[0,1,2];
   }
 }catch(e){}
+let difficultyPending=true;
 const difficulty=()=>DIFF[save.difficulty]||DIFF.normal;
 const retryRelief=()=>Math.max(.35,Math.pow(.86,save.failures||0));
 function persist(){save.ts=Date.now();try{localStorage.setItem('ab2_save',JSON.stringify(save));}catch(e){}}
@@ -969,13 +970,12 @@ const skillRect=i=>[66+i*98,SK_Y,92,36],rowRect=i=>[8,ROW_Y+i*(ROW_H+ROW_G),344,
 const ADMB=[W-142,6,40,24];
 const adm={open:false,god:false,speed:1,conf:0,scroll:0,drag:null};
 const diffRect=i=>[24,145+i*88,312,76];
-function chooseDifficulty(k){save.difficulty=k;save.failures=0;persist();reset(false);}
+function chooseDifficulty(k){if(save.difficulty!==k)save.failures=0;save.difficulty=k;difficultyPending=false;persist();reset(false);}
 function adminScroll(d){adm.scroll=Math.max(0,Math.min(Math.max(0,admItems().length*36-440),adm.scroll+d));}
 function admGo(stg,wv){save.stage=Math.max(1,stg);save.wave=Math.max(1,Math.min(10,wv));save.failures=0;persist();reset(true);st.pt=0.5;}
 function admItems(){
   const lv=d=>{for(const k in save.lv)save.lv[k]+=d;if(save.lv.flame<1)save.lv.flame=1;if(save.lv.cannon<1)save.lv.cannon=1;persist();};
   return [
-   ...Object.keys(DIFF).map(k=>['Сложность: '+DIFF[k].n,()=>{chooseDifficulty(k);}]),
    ['Поражение сейчас',()=>{adm.god=false;st.wall=0;}],['Сброс помощи после поражений',()=>{save.failures=0;persist();}],['+1 поражение (тест помощи)',()=>{save.failures++;persist();}],['Адаптация +0.5',()=>{st.adapt=Math.min(difficulty().cap,(st.adapt||0)+.5);}],['Адаптация 0',()=>{st.adapt=0;}],['Четвёртый брат',()=>{save.run.perk.reinforcement=1;persist();}],['Найм сейчас',()=>{const pool=Object.keys(UNIT_CAP).filter(k=>!save.lv[k]);if(pool.length){save.hirePending=shuffle(pool).slice(0,2);showHire();persist();}}],
    ...Object.keys(save.lv).flatMap(k=>[[k+' +1 уровень',()=>{save.lv[k]++;persist();layout();}],[k+' -1 уровень',()=>{save.lv[k]=Math.max(['wall','rifle','beam','squad'].includes(k)?1:0,save.lv[k]-1);persist();layout();}]]),
    ...Object.keys(ET).map(k=>['Спавн: '+k,()=>{if(k!=='horde')spawnEnemy(k);}]),
@@ -1018,6 +1018,7 @@ cv.addEventListener('pointerdown',e=>{
   initAudio();resumeAudio();
   if(inR(x,y,LANGB)){save.lang=save.lang==='en'?'ru':'en';persist();sfx('click');return;}
   if(inR(x,y,SNDB)){save.mute=!save.mute;if(master)master.gain.value=save.mute?0:0.9;persist();if(!save.mute)sfx('click');return;}
+  if(difficultyPending||!save.difficulty){Object.keys(DIFF).forEach((k,i)=>{if(inR(x,y,diffRect(i)))chooseDifficulty(k);});return;}
   if(inR(x,y,ADMB)){if(adm.open)adm.open=false;else if(window.prompt('Пароль администратора')==='0806'){adm.open=true;adm.scroll=0;}adm.conf=0;sfx('click');return;}
   if(adm.open){if(y>=116&&y<=556){adm.drag={id:e.pointerId,y,start:y,x,scroll:adm.scroll};cv.setPointerCapture(e.pointerId);}else if(y>570)adm.open=false;return;}
   if(!save.difficulty){Object.keys(DIFF).forEach((k,i)=>{if(inR(x,y,diffRect(i)))chooseDifficulty(k);});return;}
@@ -1471,7 +1472,7 @@ function draw(){
     panel(12,574,336,38);txt('ЗАКРЫТЬ · '+fmt(save.coins)+' G · '+save.stage+'-'+save.wave,W/2,598,12,'#f4f1ff','center');
     ctx.restore();
   }
-  if(!save.difficulty&&!adm.open){ctx.save();rect(0,55,W,H-55,'#100d19');txt('ВЫБЕРИ СЛОЖНОСТЬ',W/2,111,19,'#ffd966','center');Object.keys(DIFF).forEach((k,i)=>{const r=diffRect(i);panel(...r,['#24483a','#303650','#59402c','#652534'][i]);txt(DIFF[k].n,W/2,r[1]+28,19,'#ffffff','center');txt(['Спокойная оборона','Текущий баланс','Усиленная осада','Поражения — часть пути'][i],W/2,r[1]+52,12,'#e4d7ce','center');});ctx.restore();}
+  if((difficultyPending||!save.difficulty)&&!adm.open){ctx.save();rect(0,55,W,H-55,'#100d19');txt('ВЫБЕРИ СЛОЖНОСТЬ',W/2,111,19,'#ffd966','center');Object.keys(DIFF).forEach((k,i)=>{const r=diffRect(i);panel(...r,['#24483a','#303650','#59402c','#652534'][i]);txt(DIFF[k].n,W/2,r[1]+28,19,'#ffffff','center');txt(['Спокойная оборона','Текущий баланс','Усиленная осада','Поражения — часть пути'][i],W/2,r[1]+52,12,'#e4d7ce','center');});ctx.restore();}
   if(st.over&&!adm.open){
     ctx.save();ctx.globalAlpha=smooth((6-st.overT)*4);ctx.fillStyle='rgba(7,4,13,0.8)';ctx.fillRect(0,90,W,GY+60-90);
     txt(T('fallen'),W/2,160,22,'#ff5d73','center');
@@ -1649,7 +1650,7 @@ let last=performance.now(),elapsed=0;
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(loaded>=names.length){
-    if(save.difficulty&&!adm.open&&!st.menu&&!commandPage){
+    if(!difficultyPending&&save.difficulty&&!adm.open&&!st.menu&&!commandPage){
       elapsed+=dt*adm.speed;
       while(elapsed>=STEP){update(STEP);elapsed-=STEP;}
     }else elapsed=0;
