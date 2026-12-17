@@ -75,8 +75,13 @@ function tintOf(n,col){const k=n+col;if(TINT[k])return TINT[k];const i=IMG[n],c=
 // ---------- save ----------
 const DIFF={easy:{n:'Лёгкий',hp:.72,dmg:.70,cap:.65},normal:{n:'Средний',hp:1,dmg:1,cap:2},hard:{n:'Тяжёлый',hp:1.45,dmg:1.25,cap:2.4},chaos:{n:'Хаос',hp:2.1,dmg:1.65,cap:3}};
 const DEF=()=>({difficulty:null,failures:0,totalFails:0,coins:0,lv:{wall:1,rifle:1,flame:0,cannon:0,heavy:0,rocket:0,psyker:0,tech:0,beam:1,squad:1},stage:1,wave:1,lang:'en',mute:false,auto:true,cps:0,ts:0,deck:{rifle:[],flame:[],cannon:[],heavy:[],rocket:[],psyker:[],tech:[]},hirePending:null,run:{perk:{},corr:0},hd:0,hb:0,aim:200,equipped:[0,1,2],stock:{ammo:0,forge:0,plating:0},career:{waves:0,kills:0,beamKills:0,hordes:0,bosses:0,upgrades:0,quests:{},ranks:{}}});
+const SAVE_EPOCH=1;
 let save=DEF();
 try{
+  if(localStorage.getItem('ab2_save_epoch')!==String(SAVE_EPOCH)){
+    localStorage.removeItem('ab2_save');
+    localStorage.setItem('ab2_save_epoch',String(SAVE_EPOCH));
+  }
   const s=JSON.parse(localStorage.getItem('ab2_save')||'null');
   if(s&&typeof s==='object'){
     const d=DEF();
