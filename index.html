@@ -220,7 +220,7 @@ const unlocked=()=>HIRE.filter(k=>save.lv[k]>0).length;
 const hireInfo=()=>({gate:GATES[unlocked()],cost:PRICES[unlocked()]});
 const UNIT_CAP={rifle:5,flame:3,cannon:2,heavy:2,rocket:2,psyker:1,tech:1};
 const unitN=k=>save.lv[k]>0?Math.min(UNIT_CAP[k],1+Math.floor((save.lv[k]-1)/10)):0;
-const unitDmg=k=>NEW[k].base*Math.pow(1.115,save.lv[k]-1)*garrisonMul()*starMul(k);
+const unitDmg=k=>NEW[k].base*Math.pow(1.115,save.lv[k]-1)*garrisonMul()*starMul(k)*(1+(k==='heavy'?.20*PK('spinmaster'):k==='rocket'?.25*PK('warhead'):k==='psyker'?.20*PK('conduit'):0));
 const countAt=(k,l)=>l<=0?0:Math.min(UNIT_CAP[k],1+Math.floor((l-1)/(k==='rifle'?6:k==='flame'?8:10)));
 const garrisonN=()=>Object.keys(UNIT_CAP).reduce((n,k)=>n+countAt(k,save.lv[k]),0);
 const capacity=()=>decksN()*4;
@@ -239,6 +239,7 @@ const nR=()=>Math.min(UNIT_CAP.rifle,1+Math.floor((save.lv.rifle-1)/6));
 const nF=()=>save.lv.flame>0?Math.min(UNIT_CAP.flame,1+Math.floor((save.lv.flame-1)/8)):0;
 const nC=()=>save.lv.cannon>0?Math.min(UNIT_CAP.cannon,1+Math.floor((save.lv.cannon-1)/10)):0;
 const STAR_LV=10, MAX_SORTIE=3;
+const sortieLimit=()=>MAX_SORTIE+(PK('reinforcement')?1:0);
 const starsOf=id=>Math.floor(save.lv[id]/STAR_LV);
 const starMul=id=>1+0.6*starsOf(id);
 const dmgMul=()=>1+(PK('pact')?0.6:0);
@@ -250,9 +251,9 @@ const wallMax=()=>100*Math.pow(1.2,save.lv.wall-1)*starMul('wall')*(1+0.10*save.
 const beamR=()=>Math.min(80,(30+1.6*(save.lv.beam-1))*(1+0.3*PK('wide'))*(PK('maw')?1.5:1));
 const beamDps=()=>5*Math.pow(1.13,save.lv.beam-1)*(1+0.8*PK('lum'))*(PK('maw')?3:1)*dmgMul()*starMul('beam')*(1+.25*PK('capacitor'));
 const lightSlow=()=>PK('stasis')?0.28:0.55;
-const squadN=()=>Math.min(MAX_SORTIE,2+Math.floor((save.lv.squad-1)/3)+(PK('martyr')?2:0)+(PK('banner')?4:0));
-const wHP=()=>60*Math.pow(1.18,save.lv.squad-1)*(PK('banner')?1.8:1)*Math.pow(1.08,idxNow());
-const wDmg=()=>9*Math.pow(1.13,save.lv.squad-1)*Math.pow(1.08,idxNow())*dmgMul()*starMul('squad')*(1+.35*PK('shock'));
+const squadN=()=>Math.min(MAX_SORTIE,2+Math.floor((save.lv.squad-1)/3))+(PK('reinforcement')?1:0);
+const wHP=()=>60*Math.pow(1.18,save.lv.squad-1)*(PK('banner')?1.8:1)*(PK('martyr')?1.25:1)*Math.pow(1.08,idxNow());
+const wDmg=()=>9*Math.pow(1.13,save.lv.squad-1)*Math.pow(1.08,idxNow())*dmgMul()*starMul('squad')*(1+.35*PK('shock'))*(PK('banner')?1.5:1);
 const decksN=()=>Math.min(5,3+Math.floor((save.lv.wall-1)/5));
 const DH=40;
 const towerH=()=>decksN()*DH-14;
@@ -278,6 +279,10 @@ const ET={
 const FACM=[{hp:0.8,sp:1.15,dmg:1},{hp:1.25,sp:0.88,dmg:1.1},{hp:1,sp:1,dmg:1.05},{hp:1.4,sp:.82,dmg:1.15}];
 const FACOL=['#58ab5f','#ffb040','#c060ff','#65ff83'];
 const PERKS=[
+ {id:'spinmaster',ic:'tro1',max:3,syn:[],n:['Rotary Mastery','Шквал огня'],d:['Heavy gunner damage +20% per level','Урон пулемётчика +20% за уровень']},
+ {id:'warhead',ic:'i_bomb',max:3,syn:[],n:['Siege Warhead','Осадная боеголовка'],d:['Rocket damage +25% per level','Урон ракетчика +25% за уровень']},
+ {id:'conduit',ic:'i_beam',max:3,syn:[],n:['Warp Conduit','Проводник варпа'],d:['Psyker damage +20% per level','Урон псайкера +20% за уровень']},
+ {id:'mechanic',ic:'i_heal',max:3,syn:[],n:['Sacred Maintenance','Священный ремонт'],d:['Tech priest repair +25% per level','Ремонт техножреца +25% за уровень']},
  {id:'forgecraft',ic:'coin',max:3,syn:[],n:['Field Forge','Полевая кузня'],d:['Upgrade cost -8% per level','Цена улучшений -8% за уровень']},
  {id:'execution',ic:'sn1',max:2,syn:[],n:['Executioner','Палач'],d:['Damage +25% per level below half enemy HP','+25% урона за уровень по раненым']},
  {id:'pierce',ic:'sn1',max:1,syn:[],n:['Armor Breaker','Бронебой'],d:['Ignore enemy armor','Игнорирует броню врагов']},
@@ -296,15 +301,16 @@ const PERKS=[
  {id:'sky',ic:'tro1',max:2,syn:[],n:['Skybreaker','Небесный разлом'],d:['+80% damage to flyers','+80% урона по летунам']},
  {id:'vamp',ic:'i_heal',max:3,syn:['bloom'],n:['Blood Tithe','Кровавая десятина'],d:['Kills repair the bastion','Убийства чинят бастион']},
  {id:'thorn',ic:'i_heal',max:2,syn:[],n:['Spiked Wall','Шипастая стена'],d:['Melee attackers take damage','Бьющие в стену получают урон']},
- {id:'martyr',ic:'i_sword',max:1,syn:['bloom'],n:['Martyr Oath','Клятва мучеников'],d:['+2 sortie men, they explode on death','+2 бойца, взрываются при гибели']},
+ {id:'martyr',ic:'i_sword',max:1,syn:['bloom'],n:['Martyr Oath','Клятва мучеников'],d:['+25% sortie HP, explode on death','+25% здоровья десанта, взрыв при гибели']},
  {id:'swift',ic:'i_sword',max:2,syn:['martyr'],n:['Swift Sortie','Быстрая вылазка'],d:['Sortie cooldown -30%','Вылазка перезаряжается на 30% быстрее']},
  {id:'gild',ic:'coin',max:3,syn:[],n:['Gilded Spoils','Позолота'],d:['+35% coins','+35% монет']}
 ];
 const RELICS=[
+ {id:'reinforcement',cur:15,ic:'i_sword',n:['Fourth Brother','Четвёртый брат'],d:['+1 permanent sortie slot (max 4)','+1 место десанта (макс. 4)']},
  {id:'pact',cur:20,ic:'i_curse',n:['Blood Pact','Кровавый пакт'],d:['All damage +60%','Весь урон +60%']},
  {id:'crown',cur:30,ic:'i_crown',n:['Hollow Crown','Пустая корона'],d:['Coins x2','Монеты x2']},
  {id:'maw',cur:25,ic:'i_curse',n:['Void Maw','Пасть пустоты'],d:['Beam damage x3, radius +50%','Урон луча x3, радиус +50%']},
- {id:'banner',cur:20,ic:'i_curse',n:['Dread Banner','Знамя ужаса'],d:['+4 sortie men, tougher','+4 бойца, крепче']}
+ {id:'banner',cur:20,ic:'i_curse',n:['Dread Banner','Знамя ужаса'],d:['+80% sortie HP, +50% damage','+80% здоровья и +50% урона десанта']}
 ];
 const ALLP=PERKS.concat(RELICS);
 function pdef(id){return ALLP.find(p=>p.id===id);}
@@ -571,8 +577,9 @@ function waveDone(){
 function addGold(g){save.coins+=g;st.gain+=g;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rollCards(){
-  const pool=shuffle(PERKS.filter(p=>PK(p.id)<p.max)),out=pool.slice(0,2);
-  const rel=shuffle(RELICS.filter(r=>!PK(r.id)));
+  const req={overwatch:'cannon',inferno:'flame',spinmaster:'heavy',warhead:'rocket',conduit:'psyker',mechanic:'tech'};
+  const pool=shuffle(PERKS.filter(p=>PK(p.id)<p.max&&(!req[p.id]||save.lv[req[p.id]]>0))),out=pool.slice(0,2);
+  const rel=shuffle(RELICS.filter(r=>!PK(r.id)&&(r.id!=='reinforcement'||(save.stage>=2&&Math.random()<.18))));
   if(rel.length&&save.run.corr<=85)out.push(rel[0]);else if(pool[2])out.push(pool[2]);
   const cash={id:'rewardGold',ic:'coin',n:['Supply cache','Припасы'],d:['+'+fmt(rewardGold())+' coins','+'+fmt(rewardGold())+' монет']};
   const xp={id:'rewardXP',ic:'star',n:['Veteran training','Опыт ветерана'],d:['+5 career XP','+5 опыта карьеры']};
@@ -664,10 +671,10 @@ function useSkill(slot){
   if(st.over||st.ws==='cards'||!skillReady(slot))return;
   const id=save.equipped[slot],power=rifleDmg(false);
   if(id===0){
-    const n=Math.min(squadN(),MAX_SORTIE-WRS.length);
+    const n=Math.min(squadN(),sortieLimit()-WRS.length);
     if(n<=0)return;
     for(let k=0;k<n;k++){
-      const lane=[8,26,44].find(l=>!WRS.some(w=>w.lane===l));
+      const lane=(PK('reinforcement')?[5,21,37,49,8,26,44]:[8,26,44]).find(l=>!WRS.some(w=>w.lane===l));
       const targets=E.filter(e=>!e.dead&&!e.under&&!ET[e.type].air&&e.x>WALLX+35&&e.x<W-15).sort((a,b)=>Math.abs(a.sy-LANE0-lane)-Math.abs(b.sy-LANE0-lane));
       const x=Math.max(WALLX+42,Math.min(SORTIE_FRONT,targets[0]?.x??(150+k*30)));
       WRS.push({x,loc:st.loc%4,ly:lane,lane,hp:wHP(),max:wHP(),life:15,atk:0,ph:Math.random(),fl:0,drop:.85+k*.16,dropMax:.85+k*.16,impact:0});
@@ -760,7 +767,7 @@ function specialAttack(s,t,dt,rf){
  if(t>0)return t;
  const ox=s.x+17,oy=s.y-10,dm=unitDmg(k)*(manual?1.5:1);
  const line=(a,b,x,y,col=u.col,w=2)=>LZ.push({x0:a,y0:b,x1:x,y1:y,t:.18,max:.18,col,w});
- if(k==='tech'){st.wall=Math.min(wallMax(),st.wall+wallMax()*.003*Math.min(4,1+save.lv.tech*.08));burst(s.x,s.y-10,[u.col,'#ffffff'],4,22,12);}
+ if(k==='tech'){st.wall=Math.min(wallMax(),st.wall+wallMax()*.003*Math.min(4,1+save.lv.tech*.08)*(1+.25*PK('mechanic')));burst(s.x,s.y-10,[u.col,'#ffffff'],4,22,12);}
  if(!tg){st.spin??={};st.spin[s.key]=0;return k==='tech'?u.cd:.12;}
  st.rc[s.key]=.18;
  if(k==='heavy'){st.spin??={};const spin=st.spin[s.key]=Math.min(1,(st.spin[s.key]||0)+.16);damage(tg,dm,s.top);tg.eng=Math.max(tg.eng,.13);line(ox,oy,tg.x,tg.cy,u.col,1);sfx('shot');return u.cd*(1-.55*spin)*rf;}
