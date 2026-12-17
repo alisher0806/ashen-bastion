@@ -216,7 +216,7 @@ function upCost(u){return Math.round(u.base*Math.pow(u.mul,Math.min(12,save.lv[u
 const PK=id=>save.run.perk[id]||0;
 const tk=()=>Math.min(1,save.run.corr/100);
 const idxNow=()=>(save.stage-1)*10+(save.wave-1);
-const earlyPressure=()=>1+1.15*Math.max(0,1-idxNow()/20);
+const earlyPressure=()=>1+1.65*Math.max(0,1-idxNow()/25);
 const hpScale=()=>Math.pow(1.14,Math.min(20,idxNow()))*Math.pow(1.075,Math.max(0,idxNow()-20));
 const dmgScale=()=>Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.max(0,idxNow()-20));
 const nR=()=>Math.min(6,2+Math.floor((save.lv.rifle-1)/4));
@@ -459,8 +459,8 @@ function burst(x,y,cols,n,sp,up){for(let i=0;i<n;i++){const a=Math.random()*6.28
 // ---------- waves ----------
 function startWave(){
   const w=save.wave, stage=save.stage;
-  const small=Math.min(110,40+6*(w-1)+3*Math.min(stage-1,8));
-  const medium=Math.min(8,1+Math.floor((w-1)*7/9)+Math.min(2,stage-1));
+  const small=Math.min(180,90+8*(w-1)+4*Math.min(stage-1,8));
+  const medium=Math.min(14,3+Math.floor((w-1)*9/9)+Math.min(2,stage-1));
   const q=[];
   const types=w<3?['brute']:w<5?['brute','spitter']:['brute','spitter','worm'];
   const advanced=st.loc>=4?['reaver','bulwark','mortar','jammer']:st.loc>=1?['reaver','bulwark','mortar']:[];
@@ -480,11 +480,11 @@ function startWave(){
   }
   if(w===10){banner(T('boss'),'#ff5d73');sfx('boss');st.shake=0.45;}
   else sfx('horn');
-  st.queue=q;st.ws='spawn';st.spawnT=0.3;
+  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;
 }
 function spawnEnemy(type,fac=sectorFaction(),packet=false){
   const d=ET[type],fm=FACM[fac],tkv=tk(),el=save.run.corr>=50&&type!=='titan'&&Math.random()<0.12;
-  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1);
+  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+(st.pressure||0)*0.65);
   const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1),dmg:d.dmg*fm.dmg*dmgScale()*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
   e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);
 }
@@ -751,11 +751,14 @@ function update(dt){
   // waves
   if(st.ws==='pause'){st.pt-=dt;if(st.pt<=0)startWave();}
   else if(st.ws==='spawn'){
-    st.spawnT-=dt;
+    const living=E.filter(e=>!e.dead&&e.hp>0).reduce((n,e)=>n+Math.min(5,e.count||1),0);
+    const target=18+Math.min(12,save.wave);
+    st.pressure=Math.max(0,Math.min(1,(st.pressure||0)+dt*(living<target*.5?.16:-.12)));
+    st.spawnT-=dt*(living<target?2.5:1);
     while(st.queue.length&&st.spawnT<=0){
       const packet=st.queue.shift(),fac=sectorFaction();
       for(const type of packet)spawnEnemy(type,fac,packet.length>1);
-      st.spawnT+=packet.length===1?0.18:Math.max(0.75,1.55-0.065*(save.wave-1)-0.30*Math.max(0,1-idxNow()/20));
+      st.spawnT+=packet.length===1?0.10:Math.max(0.32,0.72-0.035*(save.wave-1));
     }
     if(!st.queue.length)st.ws='clear';
   }
