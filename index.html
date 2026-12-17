@@ -233,7 +233,7 @@ const PK=id=>save.run.perk[id]||0;
 const tk=()=>Math.min(1,save.run.corr/100);
 const idxNow=()=>(save.stage-1)*10+(save.wave-1);
 const earlyPressure=()=>1+1.65*Math.max(0,1-idxNow()/25);
-const hpScale=()=>Math.pow(1.14,Math.min(20,idxNow()))*Math.pow(1.075,Math.max(0,idxNow()-20));
+const hpScale=()=>Math.pow(1.14,Math.min(9,idxNow()))*Math.pow(1.17,Math.min(11,Math.max(0,idxNow()-9)))*Math.pow(1.10,Math.max(0,idxNow()-20));
 const dmgScale=()=>Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.max(0,idxNow()-20));
 const nR=()=>Math.min(UNIT_CAP.rifle,1+Math.floor((save.lv.rifle-1)/6));
 const nF=()=>save.lv.flame>0?Math.min(UNIT_CAP.flame,1+Math.floor((save.lv.flame-1)/8)):0;
@@ -482,6 +482,7 @@ function startWave(){
   const advanced=st.loc>=4?['reaver','bulwark','mortar','jammer']:st.loc>=1?['reaver','bulwark','mortar']:[];
   if(stage>=2||w>=7)types.push(...advanced.length?advanced:['reaver']);
   if(st.loc>=4)types.push(advanced[st.loc-4]);
+  if(stage>=2)types.push('bulwark','bulwark');
   for(let i=0;i<small;i+=10){
     if(w===10&&i===30)q.push(['titan']);
     const end=Math.min(small,i+10);
@@ -496,11 +497,11 @@ function startWave(){
   }
   if(w===10){banner(T('boss'),'#ff5d73');sfx('boss');st.shake=0.45;}
   else sfx('horn');
-  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;
+  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;st.lifeAvg=6;st.lifeSamples=0;st.adapt=Math.min(2, (st.adapt||0)*.65);
 }
 function spawnEnemy(type,fac=sectorFaction(),packet=false){
   const d=ET[type],fm=FACM[fac],tkv=tk(),el=save.run.corr>=50&&type!=='titan'&&Math.random()<0.12;
-  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+(st.pressure||0)*0.65);
+  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+(st.pressure||0)*0.65)*(1+(st.adapt||0));
   const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1),dmg:d.dmg*fm.dmg*dmgScale()*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
   e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);
 }
@@ -632,6 +633,7 @@ function enemyGold(e){
   const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+0.35*PK('gild'))*(PK('crown')?2:1)*(1+1.6*tk())*(e.el?3:1);return Math.max(1,Math.round(g));
 }
 function onKill(e){
+  if(save.stage>=2&&ET[e.type].small&&!ET[e.type].air&&!e.count){st.lifeAvg=(st.lifeAvg??6)*.85+Math.min(15,e.t||0)*.15;st.lifeSamples=(st.lifeSamples||0)+1;}
   if(e.st==='climb'&&e.p<.4){for(const o of E){if(o!==e&&o.hp>0&&o.fac===e.fac&&o.st==='climb'&&o.p>e.p){o.p=Math.max(0,o.p-.25);o.stun=.35;}}}
   const d=ET[e.type],g=e.type==='horde'?e.gold:enemyGold(e);
   addGold(g);
@@ -796,6 +798,7 @@ function update(dt){
     const living=E.filter(e=>!e.dead&&e.hp>0).reduce((n,e)=>n+Math.min(5,e.count||1),0);
     const target=18+Math.min(12,save.wave);
     st.pressure=Math.max(0,Math.min(1,(st.pressure||0)+dt*(living<target*.5?.16:-.12)));
+    if(save.stage>=2){const near=E.filter(e=>!e.dead&&e.hp>0&&!ET[e.type].air&&e.x<WALLX+55).length;const avg=st.lifeAvg??6;const rate=near>=5||st.wall<wallMax()*.55?-.35:(st.lifeSamples||0)<5?0:avg<2?.30:avg<5?.12:avg>10?-.12:0;st.adapt=Math.max(0,Math.min(2,(st.adapt||0)+dt*rate));}
     st.spawnT-=dt*(living<target?2.5:1);
     while(st.queue.length&&st.spawnT<=0){
       const packet=st.queue.shift(),fac=sectorFaction();
