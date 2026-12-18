@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
-<title>Ashen Bastion 3.0</title>
+<title>Ashen Bastion 3.1</title>
 <meta name="claude:search" content="Ashen Bastion: a dark sci-fi gothic pixel-art defense game for phones. Laser infantry, yellow flamers, gas-mask snipers and armored sortie giants defend a tower against huge swarms of insectoid hordes, tusked brutes and a horned cult with giant bosses. Aim a warp beam, pick mutation cards, risk corruption. English and Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -82,7 +82,7 @@ function tintOf(n,col){const k=n+col;if(TINT[k])return TINT[k];const i=IMG[n],c=
 
 // ---------- save ----------
 const DIFF={easy:{n:"Лёгкий",hp:.72,dmg:.7,cap:.65},normal:{n:"Средний",hp:1,dmg:1,cap:2},hard:{n:"Тяжёлый",hp:1.45,dmg:1.25,cap:2.4},chaos:{n:"Хаос",hp:2.1,dmg:1.65,cap:3}};
-const DEF=()=>({difficulty:null,failures:0,totalFails:0,coins:0,lv:{wall:1,rifle:1,flame:0,cannon:0,heavy:0,rocket:0,psyker:0,tech:0,beam:1,squad:1},stage:1,wave:1,lang:'en',mute:false,auto:true,cps:0,ts:0,deck:{rifle:[],flame:[],cannon:[],heavy:[],rocket:[],psyker:[],tech:[]},hirePending:null,run:{perk:{},corr:0},hd:0,hb:0,aim:200,equipped:[0,1,2],stock:{ammo:0,forge:0,plating:0},career:{waves:0,kills:0,beamKills:0,hordes:0,bosses:0,upgrades:0,quests:{},ranks:{}}});
+const DEF=()=>({difficulty:null,failures:0,totalFails:0,adapt:0,coins:0,lv:{wall:1,rifle:1,flame:0,cannon:0,heavy:0,rocket:0,psyker:0,tech:0,beam:1,squad:1},stage:1,wave:1,lang:'en',mute:false,auto:true,cps:0,ts:0,deck:{rifle:[],flame:[],cannon:[],heavy:[],rocket:[],psyker:[],tech:[]},hirePending:null,run:{perk:{},corr:0},hd:0,hb:0,aim:200,equipped:[0,1,2],stock:{ammo:0,forge:0,plating:0},career:{waves:0,kills:0,beamKills:0,hordes:0,bosses:0,upgrades:0,quests:{},ranks:{}}});
 let save=DEF();
 try{
   const s=JSON.parse(localStorage.getItem('ab2_save')||'null');
@@ -246,8 +246,9 @@ const PK=id=>save.run.perk[id]||0;
 const tk=()=>Math.min(1,save.run.corr/100);
 const idxNow=()=>(save.stage-1)*10+(save.wave-1);
 const earlyPressure=()=>1+1.65*Math.max(0,1-idxNow()/25);
-const hpScale=()=>Math.pow(1.14,Math.min(9,idxNow()))*Math.pow(1.17,Math.min(11,Math.max(0,idxNow()-9)))*Math.pow(1.10,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.055,Math.min(5000,Math.max(0,idxNow()-80)));
-const dmgScale=()=>Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.035,Math.min(5000,Math.max(0,idxNow()-80)));
+const lateBoost=()=>1+.20*Math.max(0,Math.min(1,(idxNow()-39)/40));
+const hpScale=()=>lateBoost()*Math.pow(1.14,Math.min(9,idxNow()))*Math.pow(1.17,Math.min(11,Math.max(0,idxNow()-9)))*Math.pow(1.10,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.055,Math.min(5000,Math.max(0,idxNow()-80)));
+const dmgScale=()=>lateBoost()*Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.035,Math.min(5000,Math.max(0,idxNow()-80)));
 const nR=()=>Math.min(UNIT_CAP.rifle,1+Math.floor((save.lv.rifle-1)/6));
 const nF=()=>save.lv.flame>0?Math.min(UNIT_CAP.flame,1+Math.floor((save.lv.flame-1)/8)):0;
 const nC=()=>save.lv.cannon>0?Math.min(UNIT_CAP.cannon,1+Math.floor((save.lv.cannon-1)/10)):0;
@@ -497,7 +498,7 @@ function buyStore(id){
 let st,E=[],PR=[],LZ=[],parts=[],floats=[],WRS=[],merging=[],toast=null,welcome=null;
 function reset(retry){
   const keepLoc=st?st.loc:locIndex(save.stage),prev=st?st.loc:keepLoc;
-  st={t:0,wall:wallMax(),over:false,overT:0,ws:'pause',pt:1.2,queue:[],spawnT:0,mergeT:0,loc:locIndex(save.stage),prev:keepLoc,tr:1,shake:0,hit:0,
+  st={t:0,adapt:cleanAdapt(save.adapt),adaptClock:0,lastLifeSample:-100,wall:wallMax(),over:false,overT:0,ws:'pause',pt:1.2,queue:[],spawnT:0,mergeT:0,loc:locIndex(save.stage),prev:keepLoc,tr:1,shake:0,hit:0,
       tR:{},cd:[3,0,0,0,0,0,0,0],shield:0,shieldT:0,drive:0,gain:0,gainT:0,bannerT:0,banner:'',flash:0,bx:save.aim,btx:save.aim,rx:save.aim,drag:null,cards:null,cardT:0,strikes:[],rc:{},manual:null,joy:null,angle:0,combo:0,comboT:0,flames:{}};
   if(retry&&prev!==st.loc){st.prev=prev;st.tr=0;}
   E=[];PR=[];LZ=[];parts=[];floats=[];WRS=[];merging=[];setMusicShift([0,2,-2,5,3,-3,7,-5][st.loc%8]);layout();
@@ -534,13 +535,13 @@ function buildWave(){
 function startWave(){const w=save.wave,q=buildWave();st.event=waveEvent();st.hazardT=0;st.eventShield=false;
   if(w===10||save.side?.kind==='rush'){banner(T('boss'),'#ff5d73');sfx('boss');st.shake=0.45;}
   else sfx('horn');
-  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;st.lifeAvg=6;st.lifeSamples=0;st.adapt=Math.min(difficulty().cap,(st.adapt||0)*.65);st.waveStart=st.t;st.waveLeaks={};st.waveDamage=0;if(st.event)banner(EVENTS[st.event].name,'#ffd39a');else if(regionRule())banner(regionRule().name[1],'#ffd39a');
+  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;st.lifeAvg=6;st.lifeSamples=0;st.lastLifeSample=-100;st.adaptClock=0;st.adaptLastDamage=0;st.adapt=cleanAdapt(save.adapt);st.waveStart=st.t;st.waveLeaks={};st.waveDamage=0;if(st.event)banner(EVENTS[st.event].name,'#ffd39a');else if(regionRule())banner(regionRule().name[1],'#ffd39a');
 }
 function spawnEnemy(type,fac=sectorFaction(),packet=false){
   const d=ET[type],fm=FACM[fac],tkv=tk(),el=save.run.corr>=50&&type!=='titan'&&Math.random()<0.12;
-  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+Math.min(difficulty().cap,(st.pressure||0)*.65+(st.adapt||0)))*difficulty().hp*retryRelief()*worldEnemyHP();
+  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+Math.min(difficulty().cap,(st.pressure||0)*.65))*adaptiveFactor()*difficulty().hp*retryRelief()*worldEnemyHP();
   const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1)*(regionId()===1&&!d.air?.88:1),dmg:d.dmg*fm.dmg*dmgScale()*difficulty().dmg*worldEnemyDamage()*Math.sqrt(retryRelief())*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
-  e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);if(!meta.seen[type]){meta.seen[type]=1;metaPersist();}
+  e.adaptFactor=adaptiveFactor();e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);if(!meta.seen[type]){meta.seen[type]=1;metaPersist();}
 }
 // A horde replaces a group of living ground crawlers with one combat target.
 function mergeCrowds(){
@@ -568,7 +569,7 @@ function mergeCrowds(){
     const max=consumed.reduce((sum,e)=>sum+e.max,0);
     const dmg=group.reduce((sum,e)=>sum+e.dmg,0)*0.32;
     const sy=LANE0+ly,burn=Math.max(0,...consumed.map(e=>e.burn));
-    const horde={type:'horde',count,survivors,x,ly,sy,dy:sy,cy:sy-ET.horde.h/2,hp,max,dmg,
+    const horde={type:'horde',adaptFactor:Math.min(...consumed.map(e=>e.adaptFactor||1)),count,survivors,x,ly,sy,dy:sy,cy:sy-ET.horde.h/2,hp,max,dmg,
       fac:lead.fac,st:'walk',p:0,t:0,ph:lead.ph,off:3,sp:ET.horde.sp,minX:-1e9,
       fl:0,burn,
       bd:burn?consumed.reduce((sum,e)=>sum+Math.max(0,e.burn)*e.bd,0)/burn:0,
@@ -671,7 +672,7 @@ function enemyGold(e){
   const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+Math.min(3,.35*PK('gild')+(PK('crown')?1:0)+1.6*tk()))*legionGold()*worldGold()*(e.el?3:1);return Math.max(1,Math.round(g));
 }
 function onKill(e){
- if(ET[e.type].small&&!ET[e.type].air&&!e.count){st.lifeAvg=(st.lifeAvg??6)*.85+Math.min(15,e.t||0)*.15;st.lifeSamples=(st.lifeSamples||0)+1;}
+ if(ET[e.type].small&&!ET[e.type].air&&!e.count&&!e.released){const age=Math.max(0,Math.min(30,e.t||0));st.lifeAvg=st.lifeSamples?(st.lifeAvg??age)*.85+age*.15:age;st.lifeSamples=(st.lifeSamples||0)+1;st.lastLifeSample=st.t;}
   if(e.st==='climb'&&e.p<.4){for(const o of E){if(o!==e&&o.hp>0&&o.fac===e.fac&&o.st==='climb'&&o.p>e.p){o.p=Math.max(0,o.p-.25);o.stun=.35;}}}
   const d=ET[e.type],g=e.type==='horde'?e.gold:enemyGold(e);
   addGold(g);
@@ -836,7 +837,7 @@ function update(dt){
     const living=E.filter(e=>!e.dead&&e.hp>0).reduce((n,e)=>n+Math.min(5,e.count||1),0);
     const target=18+Math.min(12,save.wave);
     st.pressure=Math.max(0,Math.min(1,(st.pressure||0)+dt*(living<target*.5?.16:-.12)));
-    if(save.stage>=2||["hard","chaos"].includes(save.difficulty)){const near=E.filter(e=>!e.dead&&e.hp>0&&!ET[e.type].air&&e.x<WALLX+55).length;const avg=st.lifeAvg??6;const rate=near>=5||st.wall<wallMax()*.55?-.35:(st.lifeSamples||0)<5?0:avg<2?.30:avg<5?.12:avg>10?-.12:0;st.adapt=Math.max(0,Math.min(difficulty().cap*retryRelief(),(st.adapt||0)+dt*rate));}
+    adaptiveTick(dt,true);
     st.spawnT-=dt*(living<target?2.5:1);
     while(st.queue.length&&st.spawnT<=0){
       const packet=st.queue.shift(),fac=save.side?.kind==='rush'?save.side.round%4:sectorFaction();
@@ -846,6 +847,7 @@ function update(dt){
     if(!st.queue.length)st.ws='clear';
   }
   else if(st.ws==='clear'&&!E.length){waveDone();return;}
+  if(st.ws==='clear')adaptiveTick(dt,false);
   if(st.ws==='spawn'||st.ws==='clear')worldTick(dt);
   // enemies
   const R=beamR(),bdps=beamDps(),k=tk(),slow=lightSlow();atopN=0;const climbN=[0,0,0,0];for(const e of E)if(e.st==='climb')climbN[e.fac]+=e.count||1;
@@ -972,7 +974,7 @@ function update(dt){
   st.mergeT-=dt;
   if(st.mergeT<=0){st.mergeT=0.18;mergeCrowds();}
   if(adm.god)st.wall=wallMax();
-  if(st.wall<=0){recordDefeat();save.failures=(save.failures||0)+1;save.totalFails=(save.totalFails||0)+1;save.coins+=Math.max(10,Math.round((save.difficulty==="chaos"?20:8)*Math.pow(1.10,idxNow())*(1+Math.min(5,save.failures)*.2)));persist();st.wall=0;st.over=true;st.overT=6;sfx('over');st.shake=0.6;}
+  if(st.wall<=0){setAdapt((adaptiveFactor()-1)*.45,true);recordDefeat();save.failures=(save.failures||0)+1;save.totalFails=(save.totalFails||0)+1;save.coins+=Math.max(10,Math.round((save.difficulty==="chaos"?20:8)*Math.pow(1.10,idxNow())*(1+Math.min(5,save.failures)*.2)));persist();st.wall=0;st.over=true;st.overT=6;sfx('over');st.shake=0.6;}
   updFx(dt);
 }
 function updFx(dt){
@@ -994,7 +996,7 @@ const LANGB=[W-96,6,40,24],SNDB=[W-52,6,40,24],AUTOB=[8,SK_Y,52,36];
 const skillRect=i=>[66+i*98,SK_Y,92,36],rowRect=i=>[8,ROW_Y+i*(ROW_H+ROW_G),344,ROW_H],navRect=i=>[i*72,NAV_Y,72,H-NAV_Y],cardRect=i=>[(st.cards?.[0]?.hire||overlay?.cards?.[0]?.hire? (st.cards||overlay.cards).length===1?126:68:10)+i*116,126,108,184];
 const ADMB=[W-142,6,40,24];
 const adm={open:false,god:false,speed:1,conf:0};
-function admGo(stg,wv){if(save.side)finishSide(false);save.stage=Math.max(1,stg);save.wave=Math.max(1,Math.min(10,wv));save.run.perk={};persist();reset(true);st.pt=0.5;}
+function admGo(stg,wv){if(save.side)finishSide(false);save.stage=Math.max(1,stg);save.wave=Math.max(1,Math.min(10,wv));save.adapt=0;save.run.perk={};persist();reset(true);st.pt=0.5;}
 function admItems(){
   const lv=d=>{for(const k in save.lv)save.lv[k]+=d;if(save.lv.flame<1)save.lv.flame=1;if(save.lv.cannon<1)save.lv.cannon=1;persist();};
   return [
@@ -1705,8 +1707,8 @@ function enemyAbility(e,dt){if(e.type==='suicide'&&e.x<WALLX+32){hitWall(e.dmg*2
 function targetScore(e,dx,k){const d=ET[e.type],p=meta.priority;if(p==='nearest')return dx;if(p==='heavy')return dx-(d.boss?210:d.armor||e.count?105:0)-(d.air?25:0);if(p==='support')return dx-(['necromancer','guardian','mortar','suicide'].includes(e.type)?170:0)-(d.air?60:0);return dx-(d.air?160:0);}
 function recordDefeat(){const causes=Object.entries(st.waveLeaks||{}).sort((a,b)=>b[1]-a[1]);meta.report={wave:save.stage+'-'+save.wave,damage:Math.round(st.waveDamage||0),seconds:Math.round(st.t-(st.waveStart||0)),life:Number((st.lifeAvg||0).toFixed(1)),causes:causes.slice(0,3),left:E.filter(e=>!e.dead&&e.hp>0).length};metaPersist();}
 function commanderOrder(){if(difficultyPending||st.over||st.ws==='cards'||(st.commandCD||0)>st.t)return false;st.commandCD=st.t+40;const k=meta.legion;if(k==='steel'){st.shield=Math.max(st.shield,wallMax()*.3);st.shieldT=8;}else if(k==='fire'){for(const e of E)if(!ET[e.type].air)ignite(e,rifleDmg(false)*.7);}else if(k==='ash'){for(const w of WRS)w.hp=Math.min(w.max,w.hp+w.max*.3);for(const e of E)if(e.x<170)damage(e,wDmg()*2);}else if(k==='magic'){for(const e of E)e.stun=Math.max(e.stun,2);}else if(k==='siege'){const t=E.filter(e=>e.hp>0&&!e.dead&&!e.under&&!ET[e.type].air).sort((a,b)=>b.max-a.max)[0];if(t){t.exposed=true;damage(t,rifleDmg(false)*10);}}else if(k==='gold'){addGold(Math.round(15*1.1**idxNow()));st.wall=Math.min(wallMax(),st.wall+wallMax()*.08);}else{st.wall=Math.min(wallMax(),st.wall+wallMax()*.12);st.drive=4;}banner('ПРИКАЗ КОМАНДИРА','#ffd39a');return true;}
-const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>3.0 · Beyond the Bastion<br>Твой прогресс сохранён</p>';
-function chooseDifficulty(k){if(!DIFF[k])return;if(save.side)k=save.difficulty||k;if(save.difficulty!==k)save.failures=0;save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
+const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>3.1 · Adaptive Siege<br>Твой прогресс сохранён</p>';
+function chooseDifficulty(k){if(!DIFF[k])return;if(save.side)k=save.difficulty||k;if(save.difficulty!==k){save.failures=0;save.adapt=0;}save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
 for(const [k,d] of Object.entries(DIFF)){const b=document.createElement('button');b.textContent=d.n;const t=document.createElement('small');t.textContent={easy:'Спокойная оборона',normal:'Стандартная осада',hard:'Усиленная осада',chaos:'С 21-й волны нарастает осада; поражения дают ресурсы'}[k];b.append(t);b.onclick=()=>chooseDifficulty(k);gate.append(b);}
 const archive=document.getElementById('archiveButton');archive.onclick=()=>openCommand('meta');
 const order=document.createElement('button');order.id='orderButton';order.textContent='ПРИКАЗ';order.style.cssText='position:fixed;z-index:2;top:calc(50% - min(50dvh,88.89vw) + 36px);left:calc(50% + min(17vw,9.56dvh));background:#392d28;color:#ffda9e;border:1px solid #916c4c;padding:3px 6px;font:700 10px monospace';document.body.append(order);order.onclick=commanderOrder;
@@ -1755,9 +1757,9 @@ function showDebug(body){
     group('Награды',[['+10 осколков',()=>{meta.shards+=10;metaPersist();}],['+100 осколков',()=>{meta.shards+=100;metaPersist();}],['+5 сундуков',()=>{meta.crates+=5;metaPersist();}],['Открыть бестиарий',()=>{for(const k in ENEMY_INFO)meta.seen[k]=1;metaPersist();}]]);
   }else if(debugTab==='battle'){
     group('Управление боем',[['Хил стены',()=>{st.wall=wallMax();}],['КД скиллов 0',()=>{st.cd=SKILLS.map(()=>0);st.commandCD=0;}],['Бессмертие: '+(adm.god?'ВКЛ':'ВЫКЛ'),()=>{adm.god=!adm.god;}],['АВТО: '+(save.auto?'ВКЛ':'ВЫКЛ'),()=>{save.auto=!save.auto;}],['Скорость x'+adm.speed,()=>{adm.speed=adm.speed===1?2:adm.speed===2?5:adm.speed===5?10:1;}],['Поражение (после выхода)',()=>{adm.god=false;st.wall=0;},true]]);
-    group('Адаптация · '+(st.adapt||0).toFixed(2),[['Адаптация +0.5',()=>{st.adapt=Math.min(difficulty().cap,(st.adapt||0)+.5);}],['Адаптация 0',()=>{st.adapt=0;}],['+1 поражение',()=>{save.failures++;}],['Сброс помощи',()=>{save.failures=0;}] ]);
+    group('Адаптация HP ×'+adaptiveFactor().toFixed(2)+' · '+(st.adaptMode||'ожидание'),[['Адаптация +0.5',()=>{setAdapt((st.adapt||0)+.5);}],['Адаптация 0',()=>{setAdapt(0,true);}],['+1 поражение',()=>{save.failures++;}],['Сброс помощи',()=>{save.failures=0;}] ]);
   }else if(debugTab==='tests'){
-    body.append(node('p','intro','HP x'+(difficulty().hp*retryRelief()*(1+(st.adapt||0))).toFixed(2)+' · жизнь '+(st.lifeAvg||0).toFixed(1)+'с · поражения '+save.failures));
+    body.append(node('p','intro','HP x'+(difficulty().hp*retryRelief()*adaptiveFactor()).toFixed(2)+' · жизнь '+(st.lifeAvg||0).toFixed(1)+'с · поражения '+save.failures));
     group('Симулятор',[['Запустить 12 симуляций',()=>{window.lastSim=runSimulations();}]]);
     if(window.lastSim)for(const x of window.lastSim)entry(body,{name:x.difficulty+' · '+x.wave,note:x.result+' · '+x.seconds+'s · HP '+x.hp+'%'});
   }else if(debugTab==='system'){
@@ -1774,6 +1776,33 @@ function regionRule(){return WORLD[regionId()]||null;}
 function seedHash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 function waveRandom(){return rng(seedHash((save.side?.day||save.worldSeed||'ashen')+':'+(save.side?.round||0)+':'+idxNow()));}
 function waveEvent(){if(save.side?.kind==='rush'||(!save.side&&idxNow()<20))return null;const r=rng(seedHash('event:'+String(save.side?.day||save.worldSeed||'ashen')+':'+idxNow()+':'+(save.side?.round||0)));const keys=Object.keys(EVENTS);return save.side?.kind==='daily'||r()<.28?keys[Math.floor(r()*keys.length)]:null;}
+// Closed-loop adaptation; numerical overflow protection only, no gameplay cap.
+function cleanAdapt(v){return Number.isFinite(v)&&v>0?v:0;}
+function adaptiveFactor(){return 1+cleanAdapt(st?.adapt??save.adapt);}
+function setAdapt(v,ease=false){const old=adaptiveFactor();v=cleanAdapt(v);st.adapt=v;save.adapt=v;const next=1+v;
+ if(ease&&next<old){const weaken=e=>{const born=e.adaptFactor||1;if(born>next){const r=next/born;e.hp*=r;e.max*=r;e.adaptFactor=next;}};for(const e of E){if(!e.dead&&e.hp>0){weaken(e);if(e.survivors)for(const o of e.survivors)weaken(o);}}}
+}
+function adaptiveRate({avg,samples,recent,wall,near,oldest,spawning,leak}){
+ if(wall<.35||near>=10||leak>.12)return -.38;
+ if(wall<.65||near>=5||leak>.04)return -.19;
+ if(oldest>12)return -.12;
+ if(samples<5||!recent)return oldest>7?-.07:0;
+ if(avg>5)return -.10;if(avg>3)return -.035;
+ if(!spawning)return 0;
+ if(avg<2)return .055+.065*(1-avg/2);
+ return 0;
+}
+function adaptiveTick(dt,spawning){
+ if(!(save.stage>=2||['hard','chaos'].includes(save.difficulty)))return;
+ st.adaptClock=(st.adaptClock||0)+dt;if(st.adaptClock<.5)return;const step=st.adaptClock;st.adaptClock=0;
+ const active=E.filter(e=>!e.dead&&e.hp>0&&!ET[e.type].air),near=active.filter(e=>e.x<WALLX+55).reduce((n,e)=>n+Math.min(5,e.count||1),0);
+ const oldest=active.filter(e=>ET[e.type].small||e.count).reduce((n,e)=>Math.max(n,e.t||0),0);
+ const max=wallMax(),wall=st.wall/max,leak=Math.max(0,((st.waveDamage||0)-(st.adaptLastDamage||0))/max);st.adaptLastDamage=st.waveDamage||0;
+ const rate=adaptiveRate({avg:st.lifeAvg??6,samples:st.lifeSamples||0,recent:st.t-(st.lastLifeSample??-100)<3,wall,near,oldest,spawning,leak});
+ const proposed=adaptiveFactor()*Math.exp(rate*step);
+ if(Number.isFinite(proposed)&&proposed<1e100)setAdapt(Math.max(0,proposed-1),rate<0);
+ st.adaptMode=rate>0?'рост':rate<0?'снижение':'стабильно';
+}
 function worldEnemyHP(){return (save.challenge==='fury'?1.25:1)*(meta.cycles>0&&!save.side&&idxNow()<20?.8:1);}
 function worldEnemyDamage(){return (regionId()===3?1.18:regionId()===5?1.10:1)*(st.event==='ambush'?1.12:1)*(save.challenge==='fury'?1.15:1);}
 function worldTempo(){return (regionId()===1?.82:regionId()===5?.90:1)*(st.event==='storm'?.88:1);}
@@ -1786,8 +1815,8 @@ function rebirth(challenge='none'){if(save.side||meta.expedition||idxNow()<80||!
 function legacyBuy(k){if(!['arms','guard','skills','march'].includes(k)||save.side)return false;const n=meta.legacy[k]||0;if(n>=4||meta.seals<1+n)return false;const old=wallMax();meta.seals-=1+n;meta.legacy[k]=n+1;st.wall=Math.min(wallMax(),st.wall/old*wallMax());metaPersist();return true;}
 function recordLocal(kind,score,difficulty){const a=meta.records;const old=a.find(x=>x.kind===kind&&x.difficulty===difficulty);if(!old||score>old.score){if(old)a.splice(a.indexOf(old),1);a.push({kind,score,difficulty,date:new Date().toISOString().slice(0,10)});}}
 function dayKey(){return new Date().toISOString().slice(0,10);}
-function startSide(kind){if(save.side||difficultyPending||idxNow()<10||!['rush','daily'].includes(kind)||save.hirePending)return false;const original=copyState(save),day=dayKey();if(kind==='daily'&&meta.dailyClaims[day])return false;const stage=Math.max(1,Math.min(14,original.stage));save.side={kind,round:0,day,stage,original};save.stage=stage;save.wave=kind==='rush'?10:Math.min(8,original.wave);save.failures=0;save.hirePending=null;save.challenge='none';reset(false);persist();return true;}
-function sideWaveDone(){const m=save.side;m.round++;if(m.round>=(m.kind==='rush'?4:3)){finishSide(true);return;}if(m.kind==='daily')save.wave++;st.wall=Math.min(wallMax(),st.wall+wallMax()*.18);st.eventShield=false;st.ws='pause';st.pt=2;st.adapt=0;persist();}
+function startSide(kind){if(save.side||difficultyPending||idxNow()<10||!['rush','daily'].includes(kind)||save.hirePending)return false;const original=copyState(save),day=dayKey();if(kind==='daily'&&meta.dailyClaims[day])return false;const stage=Math.max(1,Math.min(14,original.stage));save.side={kind,round:0,day,stage,original};save.stage=stage;save.wave=kind==='rush'?10:Math.min(8,original.wave);save.failures=0;save.adapt=0;save.hirePending=null;save.challenge='none';reset(false);persist();return true;}
+function sideWaveDone(){const m=save.side;m.round++;if(m.round>=(m.kind==='rush'?4:3)){finishSide(true);return;}if(m.kind==='daily')save.wave++;st.wall=Math.min(wallMax(),st.wall+wallMax()*.18);st.eventShield=false;st.ws='pause';st.pt=2;persist();}
 function finishSide(won){const m=save.side;if(!m)return false;const difficultyId=save.difficulty;recordLocal(m.kind,m.round,difficultyId);if(won){if(m.kind==='rush'){const key=difficultyId+':'+m.stage;if(!meta.rushClaims[key]){meta.rushClaims[key]=1;meta.shards+=8;meta.crates+=2;meta.stats.rush++;}}else if(!meta.dailyClaims[m.day]){meta.dailyClaims[m.day]=1;meta.shards+=5;meta.crates++;meta.stats.daily++;}}save=m.original;persist();metaPersist();reset(false);banner(won?'ИСПЫТАНИЕ ПРОЙДЕНО':'ВОЗВРАЩЕНИЕ В КАМПАНИЮ','#ffd39a');return true;}
 function reserveActive(k){return !!save.bench?.[k]||meta.expedition?.k===k;}
 function setReserve(k){if(save.side||!UNIT_CAP[k]||save.lv[k]<1||meta.expedition?.k===k)return false;save.bench??={};if(!save.bench[k]&&SOL.length<=1&&SOL.some(s=>s.k===k))return false;save.bench[k]=!save.bench[k];layout();persist();return true;}
@@ -1812,7 +1841,7 @@ return true;}
 
 // Run the real fixed-step engine on isolated synthetic loadouts; restore live state.
 function runSimulations(){const backup={save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome,god:adm.god};const results=[];simulating=true;try{for(const difficultyId of Object.keys(DIFF))for(const [stage,wave,level] of [[1,1,1],[4,5,24],[8,10,50]]){save=DEF();meta=freshMeta();save.difficulty=difficultyId;save.stage=stage;save.wave=wave;save.mute=true;save.lv.wall=level;save.lv.rifle=level;save.lv.beam=level;save.lv.squad=level;for(const k of ['flame','cannon','heavy','rocket','psyker','tech'])save.lv[k]=stage===1?0:Math.max(1,level-12);adm.god=false;reset(false);const initial=idxNow();let ticks=0;for(;ticks<60*90&&idxNow()===initial&&!st.over;ticks++)update(1/60);results.push({level,difficulty:difficultyId,wave:stage+'-'+wave,result:st.over?'loss':idxNow()>initial?'win':'timeout',seconds:Math.round(ticks/60),hp:Math.round(100*st.wall/wallMax()),coins:Math.round(save.coins),finite:Number.isFinite(st.wall)&&E.every(e=>Number.isFinite(e.hp))});}}finally{({save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome}=backup);adm.god=backup.god;simulating=false;}return results;}
-if(new URLSearchParams(location.search).has('test'))window.ABTest={runSimulations,chooseDifficulty,state:()=>({save,meta,st,E,WRS,SOL}),spawnEnemy,update,damage,reset,commanderOrder,openCrate,metaUpgrade,openCommand,draw,wallMax,hitWall,metaReward,enemyAbility,unitName};
+if(new URLSearchParams(location.search).has('test'))window.ABTest={adaptiveTick,adaptiveRate,adaptiveFactor,setAdapt,lateBoost,runSimulations,chooseDifficulty,state:()=>({save,meta,st,E,WRS,SOL}),spawnEnemy,update,damage,reset,commanderOrder,openCrate,metaUpgrade,openCommand,draw,wallMax,hitWall,metaReward,enemyAbility,unitName};
 
 reset(false);
 try{if(save.ts&&save.cps>0){const away=(Date.now()-save.ts)/1000;if(away>120){const g=Math.floor(Math.min(away,28800)*save.cps*0.4);if(g>0){save.coins+=g;welcome={t:4,g};}}}}catch(e){}
