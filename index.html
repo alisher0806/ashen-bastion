@@ -254,7 +254,7 @@ const sortieLimit=()=>MAX_SORTIE+(PK('reinforcement')?1:0);
 const starsOf=id=>Math.floor(save.lv[id]/STAR_LV);
 const starMul=id=>1+0.6*starsOf(id);
 const dmgMul=()=>1+(PK('pact')?0.6:0);
-const garrisonMul=()=>dmgMul()*(1+0.08*save.stock.forge)*(save.stock.ammo?1.25:1)*(st?.drive>0?1.35:1);
+const garrisonMul=()=>1+Math.min(2.5,(dmgMul()-1)+0.08*save.stock.forge+(save.stock.ammo?.25:0)+(st?.drive>0?.35:0));
 const rifleDmg=(garrison=true)=>6*Math.pow(1.11,save.lv.rifle-1)*(garrison?garrisonMul():dmgMul())*starMul('rifle');
 const flameDmg=()=>3.5*Math.pow(1.12,save.lv.flame-1)*garrisonMul()*starMul('flame')*(1+.30*PK('inferno'));
 const cannonDmg=()=>45*Math.pow(1.12,save.lv.cannon-1)*garrisonMul()*starMul('cannon')*(1+.25*PK('overwatch'));
@@ -264,7 +264,7 @@ const beamDps=()=>5*Math.pow(1.13,save.lv.beam-1)*(1+0.8*PK('lum'))*(PK('maw')?3
 const lightSlow=()=>PK('stasis')?0.28:0.55;
 const squadN=()=>Math.min(MAX_SORTIE,2+Math.floor((save.lv.squad-1)/3))+(PK('reinforcement')?1:0);
 const wHP=()=>60*Math.pow(1.18,save.lv.squad-1)*(PK('banner')?1.8:1)*(PK('martyr')?1.25:1)*Math.pow(1.08,idxNow());
-const wDmg=()=>9*Math.pow(1.13,save.lv.squad-1)*Math.pow(1.08,idxNow())*dmgMul()*starMul('squad')*(1+.35*PK('shock'))*(PK('banner')?1.5:1);
+const wDmg=()=>9*Math.pow(1.13,save.lv.squad-1)*Math.pow(1.035,idxNow())*dmgMul()*starMul('squad')*(1+.35*PK('shock'))*(PK('banner')?1.5:1);
 const decksN=()=>Math.min(5,3+Math.floor((save.lv.wall-1)/5));
 const DH=40;
 const towerH=()=>decksN()*DH-14;
@@ -518,7 +518,7 @@ function startWave(){
 }
 function spawnEnemy(type,fac=sectorFaction(),packet=false){
   const d=ET[type],fm=FACM[fac],tkv=tk(),el=save.run.corr>=50&&type!=='titan'&&Math.random()<0.12;
-  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+(st.pressure||0)*0.65)*(1+(st.adapt||0))*difficulty().hp*retryRelief();
+  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+Math.min(difficulty().cap,(st.pressure||0)*0.65+(st.adapt||0)))*difficulty().hp*retryRelief();
   const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1),dmg:d.dmg*fm.dmg*dmgScale()*difficulty().dmg*Math.sqrt(retryRelief())*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
   e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);
 }
@@ -649,7 +649,7 @@ function explode(x,y,r,dm,fire){
 }
 function enemyGold(e){
   const d=ET[e.type];
-  const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+0.35*PK('gild'))*(PK('crown')?2:1)*(1+1.6*tk())*(e.el?3:1);return Math.max(1,Math.round(g));
+  const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+Math.min(3,.35*PK('gild')+(PK('crown')?1:0)+1.6*tk()))*(e.el?3:1);return Math.max(1,Math.round(g));
 }
 function onKill(e){
   if((save.stage>=2||save.difficulty==='chaos'||save.difficulty==='hard')&&ET[e.type].small&&!ET[e.type].air&&!e.count){st.lifeAvg=(st.lifeAvg??6)*.85+Math.min(15,e.t||0)*.15;st.lifeSamples=(st.lifeSamples||0)+1;}
