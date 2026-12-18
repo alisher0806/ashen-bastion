@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
-<title>Ashen Bastion 2.0</title>
+<title>Ashen Bastion 3.0</title>
 <meta name="claude:search" content="Ashen Bastion: a dark sci-fi gothic pixel-art defense game for phones. Laser infantry, yellow flamers, gas-mask snipers and armored sortie giants defend a tower against huge swarms of insectoid hordes, tusked brutes and a horned cult with giant bosses. Aim a warp beam, pick mutation cards, risk corruption. English and Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -53,6 +53,7 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 #archiveButton{position:fixed;z-index:2;left:50%;top:calc(50% - min(50dvh,88.89vw) + 36px);transform:translateX(-50%);background:#2a2428;color:#f0d2a5;border:1px solid #8b6950;padding:3px 12px;border-radius:3px;font:700 11px monospace;cursor:pointer}
 #difficultyGate{position:fixed;inset:0;margin:auto;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);z-index:5;background:#151218;color:#f2e4d1;box-sizing:border-box;padding:12vh 22px 20px;overflow:auto;font:14px system-ui;text-align:center}#difficultyGate[hidden]{display:none}#difficultyGate button{display:block;width:100%;margin:10px 0;padding:15px;background:#30282d;border:1px solid #89664c;color:#ffe2b9;font:700 16px system-ui}#difficultyGate small{display:block;font-weight:400;margin-top:4px;color:#c6b8aa}.command{z-index:4}.command .entry{border-radius:3px}.command button{border-radius:3px}.command h1{font-family:monospace}
 .command .debug-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 10px 10px}.command .debug-nav button{font-size:.9em;white-space:normal;min-height:38px}.command .debug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}.command .debug-grid button{min-height:46px;padding:8px 5px;white-space:normal;overflow-wrap:anywhere;background:#302831}.command .debug-grid button:active{background:#6a4838;transform:scale(.97)}.command .debug-status{color:#ffcf91;background:#201b25;border:1px solid #584550;padding:9px;margin-bottom:10px;overflow-wrap:anywhere}.command .debug-title{margin:12px 0 7px;color:#efc58f}.command .debug-feedback{min-height:1.5em;color:#9ed9ae;margin-bottom:6px;font-size:.88em}.command .debug-grid .danger{border-color:#9c454e;color:#ffb1b4}
+.command .world-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.command .world-tabs button{min-height:31px;font-size:.78em;white-space:normal;padding:4px 2px}
 </style>
 </head>
 <body>
@@ -122,7 +123,7 @@ const L={
  shop:['Shop','Магазин'],skills:['Skills','Навыки'],quests:['Quests','Задания'],events:['Campaign','Кампания'],ranks:['Ranks','Ранги'],soon:['SOON','СКОРО']
 };
 function T(k){return L[k][save.lang==='ru'?1:0];}
-function locName(i){return L.loc[save.lang==='ru'?1:0][i];}
+function locName(i){return i<8?L.loc[save.lang==='ru'?1:0][i]:WORLD[i-8]?.name[save.lang==='ru'?1:0]||'ENDLESS';}
 
 // ---------- audio (synthesized) ----------
 let AC=null,master,musicG,sfxG,dl,noiseBuf,musicShift=0,drone=null,nextT=0,mstep=0;
@@ -245,8 +246,8 @@ const PK=id=>save.run.perk[id]||0;
 const tk=()=>Math.min(1,save.run.corr/100);
 const idxNow=()=>(save.stage-1)*10+(save.wave-1);
 const earlyPressure=()=>1+1.65*Math.max(0,1-idxNow()/25);
-const hpScale=()=>Math.pow(1.14,Math.min(9,idxNow()))*Math.pow(1.17,Math.min(11,Math.max(0,idxNow()-9)))*Math.pow(1.10,Math.max(0,idxNow()-20));
-const dmgScale=()=>Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.max(0,idxNow()-20));
+const hpScale=()=>Math.pow(1.14,Math.min(9,idxNow()))*Math.pow(1.17,Math.min(11,Math.max(0,idxNow()-9)))*Math.pow(1.10,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.055,Math.min(5000,Math.max(0,idxNow()-80)));
+const dmgScale=()=>Math.pow(1.085,Math.min(20,idxNow()))*Math.pow(1.06,Math.min(60,Math.max(0,idxNow()-20)))*Math.pow(1.035,Math.min(5000,Math.max(0,idxNow()-80)));
 const nR=()=>Math.min(UNIT_CAP.rifle,1+Math.floor((save.lv.rifle-1)/6));
 const nF=()=>save.lv.flame>0?Math.min(UNIT_CAP.flame,1+Math.floor((save.lv.flame-1)/8)):0;
 const nC=()=>save.lv.cannon>0?Math.min(UNIT_CAP.cannon,1+Math.floor((save.lv.cannon-1)/10)):0;
@@ -258,7 +259,7 @@ const garrisonMul=()=>1+Math.min(2.5,dmgMul()-1+.08*save.stock.forge+(save.stock
 const rifleDmg=(garrison=true)=>6*Math.pow(1.11,save.lv.rifle-1)*(garrison?garrisonMul():dmgMul())*starMul('rifle')*metaUnit('rifle');
 const flameDmg=()=>3.5*Math.pow(1.12,save.lv.flame-1)*garrisonMul()*starMul('flame')*metaUnit('flame')*(1+.30*PK('inferno'));
 const cannonDmg=()=>45*Math.pow(1.12,save.lv.cannon-1)*garrisonMul()*starMul('cannon')*metaUnit('cannon')*(1+.25*PK('overwatch'));
-const wallMax=()=>100*Math.pow(1.2,save.lv.wall-1)*starMul('wall')*(1+0.10*save.stock.plating)*metaUnit('wall');
+const wallMax=()=>100*Math.pow(1.2,save.lv.wall-1)*starMul('wall')*(1+0.10*save.stock.plating)*metaUnit('wall')*(save.challenge==='glass'?.75:1);
 const beamR=()=>Math.min(90,(meta.spec.beam==="utility"?1.15:1)*(30+1.6*(save.lv.beam-1))*(1+0.3*PK('wide'))*(PK('maw')?1.5:1));
 const beamDps=()=>5*Math.pow(1.13,save.lv.beam-1)*(1+0.8*PK('lum'))*(PK('maw')?3:1)*dmgMul()*starMul('beam')*metaUnit('beam')*(1+.25*PK('capacitor'));
 const lightSlow=()=>PK('stasis')?0.28:0.55;
@@ -388,15 +389,24 @@ function mkGnd(i){
   const g=x.createLinearGradient(0,0,0,52);g.addColorStop(0,b.gnd[0]);g.addColorStop(0.12,b.gnd[1]);g.addColorStop(1,b.gnd[2]);x.fillStyle=g;x.fillRect(0,0,180,52);
   x.fillStyle='rgba(255,255,255,0.14)';x.fillRect(0,0,180,1);
   for(let k=0;k<200;k++){const px=r()*180|0,py=2+(r()*r()*49)|0;x.fillStyle=r()<0.55?'rgba(0,0,0,0.22)':'rgba(255,255,255,0.07)';x.fillRect(px,py,1+(r()*3|0),1);}
-  if(i===1){for(let k=0;k<6;k++){x.fillStyle='rgba(255,130,40,0.5)';let px=r()*170,py=6+r()*40;for(let j=0;j<8;j++){x.fillRect(px|0,py|0,2,1);px+=1+r()*2;py+=r()*2-1;}}}
-  if(i===3){for(let k=0;k<8;k++){x.fillStyle='rgba(255,140,230,0.35)';x.fillRect(r()*178|0,4+r()*44|0,2,1);}}
+  if(i===1||i===11){for(let k=0;k<6;k++){x.fillStyle='rgba(255,130,40,0.5)';let px=r()*170,py=6+r()*40;for(let j=0;j<8;j++){x.fillRect(px|0,py|0,2,1);px+=1+r()*2;py+=r()*2-1;}}}
+  if(i===3||i===13){for(let k=0;k<8;k++){x.fillStyle='rgba(255,140,230,0.35)';x.fillRect(r()*178|0,4+r()*44|0,2,1);}}
   return c;
 }
+const WORLD=[
+{name:['Borderlands','Пограничье'],desc:'Караваны и налётчики. +15% золота за врагов.',types:['runner','reaver'],color:'#d5b083',base:0,sky:['#252434','#77634c','#d9b87c'],gnd:['#ad9674','#66533e','#332b24']},
+{name:['Frozen Lands','Мёрзлые земли'],desc:'Мороз: темп стрельбы −18%, скорость наземных врагов −12%.',types:['guardian','mortar'],color:'#a2d8ff',base:2,sky:['#101a38','#3f7196','#b8e5f5'],gnd:['#aecdd8','#597483','#293e54']},
+{name:['Plague Marshes','Чумные болота'],desc:'Яд: каждые 5 сек. −1% максимального HP стены.',types:['spitter','phantom'],color:'#8bd38a',base:4,sky:['#10271c','#36593b','#a1b36a'],gnd:['#768858','#3c5038','#202d25']},
+{name:['Ashen Desert','Пепельная пустошь'],desc:'Жар: урон врагов +18%, усиленные тяжёлые отряды.',types:['siege','bulwark'],color:'#ff9862',base:1,sky:['#351619','#984a2a','#f7b25c'],gnd:['#ac6943','#633929','#321e1b']},
+{name:['Fallen Kingdom','Павшее королевство'],desc:'Некроманты чаще и призывают до 5 ползунов.',types:['necromancer','guardian'],color:'#b4a2d8',base:6,sky:['#171529','#54415f','#b3a0c1'],gnd:['#8a7b93','#4d435b','#292436']},
+{name:['The Abyss','Бездна'],desc:'Темп огня −10%, урон врагов +10%, ядовитые импульсы.',types:['phantom','jammer','siege','necromancer'],color:'#dd91f3',base:3,sky:['#13071e','#50215e','#a84dbb'],gnd:['#9867a5','#4c2b62','#251634']}
+];
+for(const r of WORLD){const b=BIO[r.base];BIO.push({...b,sky:r.sky,gnd:r.gnd,fog:r.color,warp:[r.color,b.warp[1]],factions:[0,1,2,3],theme:BIO.length});}
 const SKY=[],FAR=[],MID=[],GND=[];
 for(let i=0;i<BIO.length;i++){SKY.push(mkSky(i));FAR.push(mkFar(i));MID.push(mkMid(i));GND.push(mkGnd(i));}
 const FX=[];for(let i=0;i<44;i++)FX.push({x:rnd(0,W),y:rnd(60,GY+80),v:rnd(8,34),p:rnd(0,6),s:Math.random()<0.25?2:1});
 
-const locIndex=stage=>(stage-1)%BIO.length;
+const locIndex=stage=>stage<=14?Math.max(0,stage-1):8+(stage-15)%6;
 const local=pair=>pair[save.lang==='ru'?1:0];
 const sectorFaction=()=>{
   const factions=BIO[st.loc].factions;
@@ -490,28 +500,28 @@ function reset(retry){
   st={t:0,wall:wallMax(),over:false,overT:0,ws:'pause',pt:1.2,queue:[],spawnT:0,mergeT:0,loc:locIndex(save.stage),prev:keepLoc,tr:1,shake:0,hit:0,
       tR:{},cd:[3,0,0,0,0,0,0,0],shield:0,shieldT:0,drive:0,gain:0,gainT:0,bannerT:0,banner:'',flash:0,bx:save.aim,btx:save.aim,rx:save.aim,drag:null,cards:null,cardT:0,strikes:[],rc:{},manual:null,joy:null,angle:0,combo:0,comboT:0,flames:{}};
   if(retry&&prev!==st.loc){st.prev=prev;st.tr=0;}
-  E=[];PR=[];LZ=[];parts=[];floats=[];WRS=[];merging=[];setMusicShift([0,2,-2,5,3,-3,7,-5][st.loc]);layout();
+  E=[];PR=[];LZ=[];parts=[];floats=[];WRS=[];merging=[];setMusicShift([0,2,-2,5,3,-3,7,-5][st.loc%8]);layout();
 }
 function say(x,y,txt,col,sz){floats.push({x,y,txt,col:col||'#ffd966',t:0,sz:sz||9});}
 function banner(txt,col){st.banner=txt;st.bannerT=2.2;st.bannerC=col||'#f4f1ff';}
 function burst(x,y,cols,n,sp,up){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=rnd(sp*0.3,sp);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up||0),life:0,max:rnd(0.25,0.6),col:cols[i%cols.length],s:rnd(1,2.5)});}}
 
 // ---------- waves ----------
-function startWave(){
-  const w=save.wave, stage=save.stage;
+function buildWave(){
+  const w=save.wave, stage=save.stage,rand=waveRandom(),event=waveEvent();if(save.side?.kind==='rush')return [['titan']];
   const small=Math.min(180,90+8*(w-1)+4*Math.min(stage-1,8));
   const medium=Math.min(14,3+Math.floor((w-1)*9/9)+Math.min(2,stage-1));
   const q=[];
   const types=w<3?['brute']:w<5?['brute','spitter']:['brute','spitter','worm'];
   const advanced=st.loc>=4?['reaver','bulwark','mortar','jammer']:st.loc>=1?['reaver','bulwark','mortar']:[];
   if(stage>=2||w>=7)types.push(...advanced.length?advanced:['reaver']);
-  if(st.loc>=4)types.push(advanced[st.loc-4]);
+  if(st.loc>=4)types.push(advanced[(st.loc-4)%advanced.length]);if(regionRule())types.push(...regionRule().types,...regionRule().types);
  if(w>=3||stage>=2)types.push("runner","suicide");if(w>=6||stage>=2)types.push("guardian","necromancer","phantom");if(w>=8||stage>=3)types.push("siege");
   for(let i=0;i<small;i+=10){
     if(w===10&&i===30)q.push(['titan']);
     const end=Math.min(small,i+10);
     const count=Math.floor(end*medium/small)-Math.floor(i*medium/small);
-    for(let k=0;k<count;k++)q.push([types[Math.floor(Math.random()*types.length)]]);
+    for(let k=0;k<count;k++)q.push([types[Math.floor(rand()*types.length)]]);
     const packet=Array.from({length:end-i},()=> 'crawler');
     if(w>=2&&i%30===20&&packet.length>=8){
       packet[packet.length-1]=st.loc>=4?'wisp':'bat';
@@ -519,14 +529,17 @@ function startWave(){
     }
     q.push(packet);
   }
-  if(w===10){banner(T('boss'),'#ff5d73');sfx('boss');st.shake=0.45;}
+  if(event==='rare')q.push(['guardian'],['siege']);if(event==='ambush')q.push(['runner','runner','runner','runner','runner']);return q;
+}
+function startWave(){const w=save.wave,q=buildWave();st.event=waveEvent();st.hazardT=0;st.eventShield=false;
+  if(w===10||save.side?.kind==='rush'){banner(T('boss'),'#ff5d73');sfx('boss');st.shake=0.45;}
   else sfx('horn');
-  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;st.lifeAvg=6;st.lifeSamples=0;st.adapt=Math.min(difficulty().cap,(st.adapt||0)*.65);st.waveStart=st.t;st.waveLeaks={};st.waveDamage=0;
+  st.queue=q;st.ws='spawn';st.spawnT=0.1;st.pressure=0;st.lifeAvg=6;st.lifeSamples=0;st.adapt=Math.min(difficulty().cap,(st.adapt||0)*.65);st.waveStart=st.t;st.waveLeaks={};st.waveDamage=0;if(st.event)banner(EVENTS[st.event].name,'#ffd39a');else if(regionRule())banner(regionRule().name[1],'#ffd39a');
 }
 function spawnEnemy(type,fac=sectorFaction(),packet=false){
   const d=ET[type],fm=FACM[fac],tkv=tk(),el=save.run.corr>=50&&type!=='titan'&&Math.random()<0.12;
-  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+Math.min(difficulty().cap,(st.pressure||0)*.65+(st.adapt||0)))*difficulty().hp*retryRelief();
-  const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1),dmg:d.dmg*fm.dmg*dmgScale()*difficulty().dmg*Math.sqrt(retryRelief())*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
+  const hp=d.hp*fm.hp*hpScale()*earlyPressure()*(1+0.9*tkv)*(el?2:1)*(1+Math.min(difficulty().cap,(st.pressure||0)*.65+(st.adapt||0)))*difficulty().hp*retryRelief()*worldEnemyHP();
+  const e={type,x:W+10+rnd(0,packet?22:36),ly:type==='titan'?LANEH/2:rnd(2,LANEH),hp,max:hp,fac,minX:-1e9,st:'walk',p:0,thT:rnd(0.5,2),dy:0,sp:d.sp*fm.sp*rnd(0.9,1.1)*(regionId()===1&&!d.air?.88:1),dmg:d.dmg*fm.dmg*dmgScale()*difficulty().dmg*worldEnemyDamage()*Math.sqrt(retryRelief())*(1+0.4*tkv)*(el?1.5:1),fl:0,ph:Math.random(),t:0,burn:0,bd:0,eng:0,stun:0,el,spitT:rnd(0.5,2),under:!!d.under,off:rnd(0,12),fy:110+Math.random()*80,lit:false};
   e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=d.air?e.fy:e.sy-d.h/2;E.push(e);if(!meta.seen[type]){meta.seen[type]=1;metaPersist();}
 }
 // A horde replaces a group of living ground crawlers with one combat target.
@@ -584,12 +597,12 @@ function releaseCrowd(horde){
   }
 }
 function waveDone(){
- save.failures=0;metaReward();
+ if(save.side){sideWaveDone();return;}save.failures=0;worldReward();metaReward();
   save.career.waves++;save.stock.ammo=0;
   if(save.wave===10)save.career.bosses++;
   st.wall=Math.min(wallMax(),st.wall+wallMax()*(0.2+.08*PK('repair')+(meta.spec.wall==="utility"?.07:0)));
   if(save.wave===10){save.stage++;save.wave=1;banner(T('cleared'),'#ffd966');sfx('stage');
-    st.prev=st.loc;st.loc=locIndex(save.stage);st.tr=0;setMusicShift([0,2,-2,5,3,-3,7,-5][st.loc]);save.coins+=Math.round(50*hpScale());
+    st.prev=st.loc;st.loc=locIndex(save.stage);st.tr=0;setMusicShift([0,2,-2,5,3,-3,7,-5][st.loc%8]);save.coins+=Math.round(50*hpScale());
     save.run.corr=Math.round(save.run.corr*0.5);persist();st.ws='pause';st.pt=3;}
   else{save.wave++;persist();rollCards();}
 }
@@ -630,7 +643,7 @@ function deckOf(k,i){
 }
 function layout(){
   const D=decksN(),Lr=[],cnt={};
-  const add=(k,n)=>{for(let i=0;i<n;i++)Lr.push({k,i,d:deckOf(k,i)});};
+  const add=(k,n)=>{for(let i=0;i<n;i++){if(i===n-1&&reserveActive(k))continue;Lr.push({k,i,d:deckOf(k,i)});}};
   add('cannon',nC());add('flame',nF());add('rifle',nR());for(const k of Object.keys(NEW))add(k,unitN(k));
   const used=Array(D).fill(0),overflow=[];for(const s of Lr){if(used[s.d]<4)used[s.d]++;else overflow.push(s);}for(const s of overflow){const d=used.findIndex(n=>n<4);if(d<0){s.reserve=true;continue;}s.d=d;used[d]++;save.deck[s.k][s.i]=d===D-1?'roof':d;}
   Lr.filter(s=>!s.reserve).forEach(s=>{const j=cnt[s.d]||0;cnt[s.d]=j+1;s.j=j;s.x=13+(j%4)*12;s.y=TB-s.d*DH-3-(j>=4?4:0);s.top=s.d===D-1;s.key=s.k+s.i;});
@@ -655,7 +668,7 @@ function explode(x,y,r,dm,fire){
 }
 function enemyGold(e){
   const d=ET[e.type];
-  const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+Math.min(3,.35*PK('gild')+(PK('crown')?1:0)+1.6*tk()))*legionGold()*(e.el?3:1);return Math.max(1,Math.round(g));
+  const g=d.gold*Math.pow(1.13,idxNow())*0.24*(1+Math.min(3,.35*PK('gild')+(PK('crown')?1:0)+1.6*tk()))*legionGold()*worldGold()*(e.el?3:1);return Math.max(1,Math.round(g));
 }
 function onKill(e){
  if(ET[e.type].small&&!ET[e.type].air&&!e.count){st.lifeAvg=(st.lifeAvg??6)*.85+Math.min(15,e.t||0)*.15;st.lifeSamples=(st.lifeSamples||0)+1;}
@@ -663,13 +676,13 @@ function onKill(e){
   const d=ET[e.type],g=e.type==='horde'?e.gold:enemyGold(e);
   addGold(g);
   const kills=e.count?e.count-e.survivors.length:1;
-  save.career.kills+=kills;
+  save.career.kills+=kills;if(!save.side)meta.stats.kills+=kills;
   if(e.beamKill)save.career.beamKills+=kills;
   if(e.count){save.career.hordes++;meta.seen.horde=1;metaPersist();}
   if(d.boss||e.count||e.el||e.type==='brute'||e.type==='worm')say(e.x,e.cy-8,'+'+fmt(g),'#ffd966',d.boss?14:9);
   const col=e.type==='spitter'?['#58ab5f','#b8f58c']:e.type==='bat'?['#74dcff','#2f7fb0']:e.type==='worm'?['#c2a36c','#7a6040']:e.type==='brute'?['#b04a3c','#e6dab8']:['#8a5cb8','#e6dab8'];
   burst(e.x,e.cy,col,d.boss?30:e.count?20:5,d.boss?150:e.count?105:60,25);sfx('die');
-  if(d.boss){st.shake=0.6;sfx('boom');}
+  if(d.boss){if(!save.side)meta.stats.bosses++;st.shake=0.6;sfx('boom');}
   if(PK('bloom'))explode(e.x,e.cy,22+6*PK('bloom'),rifleDmg()*2.2*PK('bloom'),!!PK('ignite'));
   if(PK('vamp'))st.wall=Math.min(wallMax(),st.wall+wallMax()*0.004*PK('vamp'));
 }
@@ -807,7 +820,7 @@ function update(dt){
   if(st.shieldT===0)st.shield=0;
   // The beam eases toward the last position set by the player.
   st.bx=mix(st.bx,st.btx,1-Math.exp(-9*dt));st.rx=mix(st.rx,st.bx,1-Math.exp(-5*dt));
-  if(st.over){st.overT-=dt;if(st.overT<=0){save.run.corr=Math.round(save.run.corr*0.6);reset(true);}updFx(dt);return;}
+  if(st.over){st.overT-=dt;if(st.overT<=0){if(save.side){finishSide(false);return;}save.run.corr=Math.round(save.run.corr*0.6);reset(true);}updFx(dt);return;}
   if(save.hirePending&&st.ws!=='cards')showHire();
   if(st.ws==='cards'){
     for(const w of WRS){if(w.drop>0)continue;w.sw=0;const dx=FLAME_LIMIT-w.x,dy=w.lane-w.ly;w.walk=Math.abs(dx)>1||Math.abs(dy)>1;w.x+=Math.sign(dx)*Math.min(Math.abs(dx),52*dt);w.ly+=Math.sign(dy)*Math.min(Math.abs(dy),34*dt);}
@@ -826,13 +839,14 @@ function update(dt){
     if(save.stage>=2||["hard","chaos"].includes(save.difficulty)){const near=E.filter(e=>!e.dead&&e.hp>0&&!ET[e.type].air&&e.x<WALLX+55).length;const avg=st.lifeAvg??6;const rate=near>=5||st.wall<wallMax()*.55?-.35:(st.lifeSamples||0)<5?0:avg<2?.30:avg<5?.12:avg>10?-.12:0;st.adapt=Math.max(0,Math.min(difficulty().cap*retryRelief(),(st.adapt||0)+dt*rate));}
     st.spawnT-=dt*(living<target?2.5:1);
     while(st.queue.length&&st.spawnT<=0){
-      const packet=st.queue.shift(),fac=sectorFaction();
+      const packet=st.queue.shift(),fac=save.side?.kind==='rush'?save.side.round%4:sectorFaction();
       for(const type of packet)spawnEnemy(type,fac,packet.length>1);
       st.spawnT+=packet.length===1?0.10:Math.max(0.32,0.72-0.035*(save.wave-1));
     }
     if(!st.queue.length)st.ws='clear';
   }
-  else if(st.ws==='clear'&&!E.length)waveDone();
+  else if(st.ws==='clear'&&!E.length){waveDone();return;}
+  if(st.ws==='spawn'||st.ws==='clear')worldTick(dt);
   // enemies
   const R=beamR(),bdps=beamDps(),k=tk(),slow=lightSlow();atopN=0;const climbN=[0,0,0,0];for(const e of E)if(e.st==='climb')climbN[e.fac]+=e.count||1;
   {const front=[null,null,null,null,null,null];const gnd=E.filter(e=>!ET[e.type].air&&!e.under&&!ET[e.type].ranged&&(e.st==='walk'||e.st==='wait')).sort((a,b)=>a.x-b.x);
@@ -913,7 +927,7 @@ function update(dt){
   const D=decksN(),rf=1/(1+0.2*PK('rapid')+(st.drive>0?0.45:0));
   for(const s of SOL){
     let t=st.tR[s.key];if(t===undefined)t=st.tR[s.key]=rnd(0,0.8);
-    t-=dt*specTempo(s.k);st.rc[s.key]=Math.max(0,(st.rc[s.key]||0)-dt);
+    t-=dt*specTempo(s.k)*worldTempo();st.rc[s.key]=Math.max(0,(st.rc[s.key]||0)-dt);
     const mid=!s.top&&s.d>0,base=s.d===0;
     const support=SOL.some(q=>q.k==='tech'&&q.d===s.d&&q.key!==s.key)? .85:1;
     t-=dt*(1/support-1);if(NEW[s.k]){st.tR[s.key]=specialAttack(s,t,dt,rf);continue;}
@@ -980,7 +994,7 @@ const LANGB=[W-96,6,40,24],SNDB=[W-52,6,40,24],AUTOB=[8,SK_Y,52,36];
 const skillRect=i=>[66+i*98,SK_Y,92,36],rowRect=i=>[8,ROW_Y+i*(ROW_H+ROW_G),344,ROW_H],navRect=i=>[i*72,NAV_Y,72,H-NAV_Y],cardRect=i=>[(st.cards?.[0]?.hire||overlay?.cards?.[0]?.hire? (st.cards||overlay.cards).length===1?126:68:10)+i*116,126,108,184];
 const ADMB=[W-142,6,40,24];
 const adm={open:false,god:false,speed:1,conf:0};
-function admGo(stg,wv){save.stage=Math.max(1,stg);save.wave=Math.max(1,Math.min(10,wv));save.run.perk={};persist();reset(true);st.pt=0.5;}
+function admGo(stg,wv){if(save.side)finishSide(false);save.stage=Math.max(1,stg);save.wave=Math.max(1,Math.min(10,wv));save.run.perk={};persist();reset(true);st.pt=0.5;}
 function admItems(){
   const lv=d=>{for(const k in save.lv)save.lv[k]+=d;if(save.lv.flame<1)save.lv.flame=1;if(save.lv.cannon<1)save.lv.cannon=1;persist();};
   return [
@@ -1229,7 +1243,7 @@ function drawWarrior(w){
   const x=w.vx??w.x,wy=w.vy??LANE0+w.ly,phase=st.t*5+w.ph*4;
   if(w.drop>0){const u=1-w.drop/w.dropMax,py=wy-12-330*(1-u*u);shadow(x,wy,12+u*8,.65);ctx.save();ctx.translate(x,py);for(let i=0;i<8;i++)rect(-7+i%3*5,-20-i*5,3,12,['#ff873c','#ffd78b','#fff1c5'][i%3]);rect(-12,-19,24,30,'#242832');rect(-9,-23,18,34,'#777d87');rect(-6,-20,12,29,'#404751');rect(-3,-15,6,15,'#e7a75a');rect(-14,0,5,12,'#555d68');rect(9,0,5,12,'#555d68');ctx.restore();return;}
   if(w.impact>0){const u=1-w.impact/.65;ctx.save();ctx.globalAlpha=1-u;ctx.strokeStyle='#ffcf83';ctx.lineWidth=3*(1-u)+1;ctx.beginPath();ctx.ellipse(x,wy,8+u*49,3+u*14,0,0,Math.PI*2);ctx.stroke();ctx.restore();rect(x-13,wy-13,7,12,'#555d68');rect(x+8,wy-13,7,12,'#555d68');}
-  const fr='w'+(w.loc??st.loc)+(w.sw>0?'c':!w.walk?'i':Math.sin(phase*Math.PI)>0?'a':'b');
+  const fr='w'+((w.loc??st.loc)%4)+(w.sw>0?'c':!w.walk?'i':Math.sin(phase*Math.PI)>0?'a':'b');
   const alpha=1;
   shadow(x,wy,13,alpha);
   const bob=w.walk?1.25*Math.sin(phase*Math.PI)**2:0;
@@ -1286,7 +1300,7 @@ function drawHUD(){
   label(save.lang.toUpperCase(),LANGB[0]+20,22,11,bright,'center');
   label('ADM',ADMB[0]+20,22,10,adm.open?amber:muted,'center');
   sndIcon(SNDB[0]+9,SNDB[1]+5,!save.mute);
-  label(save.stage+'·'+save.wave+'  '+locName(st.loc),10,45,10.5,amber,'left',750);
+  label((save.side?(save.side.kind==='rush'?'RUSH ':'DAILY ')+(save.side.round+1)+'·':'')+save.stage+'·'+save.wave+'  '+locName(st.loc),10,45,9.5,amber,'left',750,265);
   label(T('taint')+' '+Math.round(save.run.corr)+'%',350,44,8.5,muted,'right');
   bar(282,47,68,2,save.run.corr/100,'#c471cb');
   for(let i=0;i<10;i++){
@@ -1490,7 +1504,7 @@ const commandLabel={
   skillHelp:['Choose a slot, then equip an unlocked skill.','Выбери ячейку, затем доступный навык.'],
   shopHelp:['Spend coins from battles and quests on supplies and permanent upgrades.','Трать монеты из боёв и заданий на припасы и постоянные улучшения.'],
   rankHelp:['Earn 1 XP per wave plus 3 XP for clearing a boss wave. Ranks unlock skills.','Получай 1 XP за волну и ещё 3 XP за волну с боссом. Ранги открывают навыки.'],
-  mapHelp:['Eight sectors with ten waves each. After the Gloam Front, the endless siege begins.','Восемь секторов по десять волн. После Рубежа Сумрака начинается бесконечная осада.'],
+  mapHelp:['Fourteen sectors of ten waves. Endless siege begins after wave 140.','Четырнадцать секторов по десять волн. После 140-й волны — бесконечная осада.'],
   claim:['Claim','Забрать'],claimed:['Claimed','Получено'],active:['Equipped','Выбран'],equip:['Equip','Выбрать'],
   cleared:['Cleared','Пройден'],current:['Front line','Фронт'],locked:['Locked','Закрыт'],waves:['waves','волн'],
   rank:['Rank','Ранг'],empty:['No roof garrison','Крыша без ПВО'],autoSkills:['SKILL AUTO','АВТОНАВЫКИ'],
@@ -1629,7 +1643,7 @@ function showCampaign(body){
   ];
   for(let i=0;i<BIO.length;i++){
     const cleared=save.stage>i+1,here=save.stage===i+1;
-    entry(body,{name:(i+1)+' · '+locName(i),note:local(names[i]),icon:'star',selected:here,disabled:!cleared&&!here,
+    entry(body,{name:(i+1)+' · '+locName(i),note:i<8?local(names[i]):WORLD[i-8].desc,icon:'star',selected:here,disabled:!cleared&&!here,
       tag:cleared?C('cleared'):here?save.wave+' / 10':C('locked')});
   }
   if(save.stage>BIO.length)entry(body,{name:local(['Endless siege','Бесконечная осада']),
@@ -1669,35 +1683,36 @@ function loop(now){
 const META_KEY='ab2_account_v20',UNITS=['rifle','flame','cannon','heavy','rocket','psyker','tech','squad','beam','wall'];
 const LEGIONS={balanced:{name:'Серый маршал · Сбалансированный легион',desc:'Все боевые классы +6%. Приказ: ремонт 12% и общий форсаж.',units:UNITS,bonus:.06},steel:{name:'Кастелян · Стальной бастион',desc:'Стена +18%, техножрец +18%. Приказ: щит 30% стены.',units:['wall','tech'],bonus:.18},fire:{name:'Пиромант · Огненный легион',desc:'Огнемёт и ракетчик +18%. Приказ: поджог наземных врагов.',units:['flame','rocket'],bonus:.18},ash:{name:'Капитан пепла · Авангард',desc:'Десант +22%. Приказ: лечение десанта и удар по ближним врагам.',units:['squad'],bonus:.22},magic:{name:'Архимаг · Магический орден',desc:'Луч и псайкер +18%, навыки +10%. Приказ: стазис на 2 сек.',units:['beam','psyker'],bonus:.18},siege:{name:'Мастер осады · Осадный корпус',desc:'Снайпер, пулемётчик, ракетчик +13%. Приказ: раскрыть броню и ударить тяжёлую цель.',units:['cannon','heavy','rocket'],bonus:.13},gold:{name:'Интендант · Золотой легион',desc:'Золото +18%. Приказ: припасы и небольшой ремонт.',units:[],bonus:0}};
 const META_RELICS={plate:{name:'Печать стали',unit:'wall',bonus:.1},ember:{name:'Уголь вечного огня',unit:'flame',bonus:.12},blade:{name:'Клинок пепла',unit:'squad',bonus:.12},lens:{name:'Линза пустоты',unit:'beam',bonus:.12},scope:{name:'Око осады',unit:'cannon',bonus:.12},gear:{name:'Зубец кузни',unit:'tech',bonus:.12},seal:{name:'Знак ветерана',unit:'rifle',bonus:.12}};
-const freshMeta=()=>({xp:0,shards:0,crates:0,cards:{},skills:{},spec:{},research:{},seen:{},legion:'balanced',relic:null,relics:['seal'],priority:'air',best:0,report:null});
+const freshMeta=()=>({xp:0,shards:0,crates:0,cards:{},skills:{},spec:{},research:{},seen:{},legion:'balanced',relic:null,relics:['seal'],priority:'air',best:0,report:null,seals:0,cycles:0,legacy:{},stats:{kills:0,bosses:0,waves:0,chaos:0,expeditions:0,events:0,rush:0,daily:0},achievements:{},expedition:null,presets:[null,null,null],rushClaims:{},dailyClaims:{},records:[],challengeWins:{}});
 let meta=freshMeta(),simulating=false;
 try{const x=JSON.parse(localStorage.getItem(META_KEY)||'null');if(x&&typeof x==='object')meta={...freshMeta(),...x};}catch(e){}
+meta.stats={...freshMeta().stats,...meta.stats};if(!save.side){meta.best=Math.max(meta.best||0,idxNow());meta.stats.kills=Math.max(meta.stats.kills,save.career.kills||0);meta.stats.bosses=Math.max(meta.stats.bosses,save.career.bosses||0);meta.stats.waves=Math.max(meta.stats.waves,save.career.waves||0);}
 function metaPersist(){if(!simulating)try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
-function metaUnit(k){const l=LEGIONS[meta.legion]||LEGIONS.balanced,r=META_RELICS[meta.relic];return 1+Math.min(.65,.025*Math.min(5,meta.cards[k]||0)+.035*Math.min(3,meta.research[k==='wall'||k==='tech'?'defense':'arms']||0)+(meta.spec[k]==='power'?.08:0)+(l.units.includes(k)?l.bonus:0)+(r?.unit===k?r.bonus:0)+(r?.unit===k&&l.units.includes(k)&&meta.spec[k]? .03:0));}
+function metaUnit(k){const l=LEGIONS[meta.legion]||LEGIONS.balanced,r=META_RELICS[meta.relic];return 1+Math.min(.65,.025*Math.min(5,meta.cards[k]||0)+.035*Math.min(3,meta.research[k==='wall'||k==='tech'?'defense':'arms']||0)+(meta.spec[k]==='power'?.08:0)+(l.units.includes(k)?l.bonus:0)+(r?.unit===k?r.bonus:0)+(r?.unit===k&&l.units.includes(k)&&meta.spec[k]? .03:0)+.025*Math.min(4,meta.legacy?.[k==='wall'||k==='tech'?'guard':'arms']||0));}
 function specTempo(k){return meta.spec[k]==='utility'?1.12:1;}
-function metaSkill(id){return 1+Math.min(.35,.025*Math.min(5,meta.skills[id]||0)+.035*Math.min(3,meta.research.skills||0)+(meta.legion==='magic'?.1:0));}
+function metaSkill(id){return 1+Math.min(.35,.025*Math.min(5,meta.skills[id]||0)+.035*Math.min(3,meta.research.skills||0)+(meta.legion==='magic'?.1:0)+.025*Math.min(4,meta.legacy?.skills||0));}
 function legionGold(){return 1+Math.min(.3,(meta.legion==='gold'?.18:0)+.035*Math.min(3,meta.research.economy||0));}
-function metaReward(){const w=idxNow()+1;meta.xp+=save.wave===10?4:1;meta.shards+=save.wave===10?4:1;meta.best=Math.max(meta.best,w);if(w%3===0||save.wave===10)meta.crates++;metaPersist();}
+function metaReward(){const w=idxNow()+1;meta.stats.waves++;if(save.difficulty==='chaos')meta.stats.chaos=Math.max(meta.stats.chaos,w);meta.xp+=save.wave===10?4:1;meta.shards+=save.wave===10?4:1;meta.best=Math.max(meta.best,w);if(w%3===0||save.wave===10)meta.crates++;metaPersist();}
 function openCrate(){if(meta.crates<1)return false;meta.crates--;const roll=Math.random(),pool=roll<.65?UNITS:SKILLS.map((_,i)=>String(i)),store=roll<.65?meta.cards:meta.skills;const available=pool.filter(k=>(store[k]||0)<5);if(available.length){const k=available[Math.floor(Math.random()*available.length)];store[k]=(store[k]||0)+1;meta.lastLoot=(roll<.65?unitName(k):local(SKILLS[+k].name))+' · ур. '+store[k];}else{meta.shards+=3;meta.lastLoot='+3 осколка';}if(Math.random()<.22){const available=Object.keys(META_RELICS).filter(k=>!meta.relics.includes(k));if(available.length){const k=available[Math.floor(Math.random()*available.length)];meta.relics.push(k);meta.lastLoot+=' · '+META_RELICS[k].name;}}metaPersist();return true;}
 function unitName(k){return ({wall:'Стена',beam:'Луч',squad:'Десант',rifle:'Стрелок',flame:'Огнемётчик',cannon:'Снайпер',heavy:'Пулемётчик',rocket:'Ракетчик',psyker:'Псайкер',tech:'Техножрец'})[k]||k;}
 function metaUpgrade(store,k,cost,max){if(meta.shards<cost||(store[k]||0)>=max)return false;meta.shards-=cost;store[k]=(store[k]||0)+1;metaPersist();return true;}
 const ENEMY_INFO={crawler:{n:'Ползун',desc:'Массовая пехота, сливается в орды.'},horde:{n:'Орда',desc:'Поглощает группу ползунов; высвобождает 20% при смерти.'},mite:{n:'Клещ',desc:'Быстрый слабый противник.'},wisp:{n:'Огонёк',desc:'Воздушная цель. ПВО.'},bat:{n:'Летун',desc:'Наносит 10% максимального HP стены при прорыве.'},brute:{n:'Громила',desc:'Тяжёлый ближний бой.'},spitter:{n:'Плеватель',desc:'Дистанционная атака.'},worm:{n:'Червь',desc:'Подземный ход. Луч раскрывает.'},reaver:{n:'Налётчик',desc:'Быстрая средняя пехота.'},bulwark:{n:'Щитоносец',desc:'Броня; луч и бронебой снимают защиту.'},mortar:{n:'Мортира',desc:'Дальняя осада.'},jammer:{n:'Воздушный глушитель',desc:'Крепкая воздушная цель.'},runner:{n:'Бегун',desc:'Сверхбыстрый, но хрупкий. Замедляй.',col:'#f1cd63'},suicide:{n:'Подрывник',desc:'Взрывается около стены. Убей издалека.',col:'#ff684d'},necromancer:{n:'Некромант',desc:'Призывает до 3 ползунов за жизнь.',col:'#b8ff71'},guardian:{n:'Страж',desc:'Снижает урон по близким союзникам на 20%.',col:'#70cbe8'},phantom:{n:'Фантом',desc:'Периодически снижает входящий урон; луч раскрывает.',col:'#bfa6ff'},siege:{n:'Осадный гигант',desc:'Броня и мощный прямой удар по стене.',col:'#f5a16a'},titan:{n:'Титан',desc:'Три фазы. Рой: подкрепление; орки: ярость; хаос: защита; некроны: ремонт. Луч ослабляет защиту.'}};
 function enemyModifier(e){let m=1;if(e.type==='phantom'&&Math.floor(e.t/2)%2===0&&!e.lit&&!e.exposed)m*=.35;if(e.type==='titan'&&e.phase===2&&e.fac===2&&!e.lit)m*=.65;if(e.type!=='guardian'&&E.some(o=>o!==e&&!o.dead&&o.hp>0&&o.type==='guardian'&&Math.abs(o.x-e.x)<45&&Math.abs(o.sy-e.sy)<35))m*=.8;return m;}
 function enemyAbility(e,dt){if(e.type==='suicide'&&e.x<WALLX+32){hitWall(e.dmg*2.5,'suicide');burst(e.x,e.cy,['#ff8143','#ffe2a0'],18,95,18);e.hp=0;return;}
- if(e.type==='necromancer'&&e.x<W-15){e.summonT=(e.summonT??3)-dt;if(e.summonT<=0&&(e.summons||0)<3){e.summonT=5;e.summons=(e.summons||0)+1;spawnEnemy('crawler',e.fac);const o=E.at(-1);o.x=e.x+8;o.ly=e.ly;o.released=true;o.max*=.65;o.hp=o.max;}}
+ if(e.type==='necromancer'&&e.x<W-15){e.summonT=(e.summonT??3)-dt;if(e.summonT<=0&&(e.summons||0)<(regionId()===4?5:3)){e.summonT=5;e.summons=(e.summons||0)+1;spawnEnemy('crawler',e.fac);const o=E.at(-1);o.x=e.x+8;o.ly=e.ly;o.released=true;o.max*=.65;o.hp=o.max;}}
  if(e.type==='siege'&&e.x<WALLX+35&&e.st==='walk'){e.siegeT=(e.siegeT??1)-dt;if(e.siegeT<=0){hitWall(e.dmg*1.5,'siege');e.siegeT=3;}e.stun=Math.max(e.stun,.05);}
  if(e.type==='titan'){const phase=e.hp/e.max<=.33?3:e.hp/e.max<=.67?2:1;if(phase>(e.phase||1)){e.phase=phase;banner('ТИТАН · ФАЗА '+phase,'#ff9a5c');e.stun=.6;if(e.fac===0){for(let i=0;i<4;i++)spawnEnemy('crawler',e.fac);}else if(e.fac===1){e.sp*=1.15;e.dmg*=1.18;}else if(e.fac===3&&phase===2){e.hp=Math.min(e.max,e.hp+e.max*.09);}if(phase===3){e.sp*=1.22;e.dmg*=1.18;}}}}
 function targetScore(e,dx,k){const d=ET[e.type],p=meta.priority;if(p==='nearest')return dx;if(p==='heavy')return dx-(d.boss?210:d.armor||e.count?105:0)-(d.air?25:0);if(p==='support')return dx-(['necromancer','guardian','mortar','suicide'].includes(e.type)?170:0)-(d.air?60:0);return dx-(d.air?160:0);}
 function recordDefeat(){const causes=Object.entries(st.waveLeaks||{}).sort((a,b)=>b[1]-a[1]);meta.report={wave:save.stage+'-'+save.wave,damage:Math.round(st.waveDamage||0),seconds:Math.round(st.t-(st.waveStart||0)),life:Number((st.lifeAvg||0).toFixed(1)),causes:causes.slice(0,3),left:E.filter(e=>!e.dead&&e.hp>0).length};metaPersist();}
 function commanderOrder(){if(difficultyPending||st.over||st.ws==='cards'||(st.commandCD||0)>st.t)return false;st.commandCD=st.t+40;const k=meta.legion;if(k==='steel'){st.shield=Math.max(st.shield,wallMax()*.3);st.shieldT=8;}else if(k==='fire'){for(const e of E)if(!ET[e.type].air)ignite(e,rifleDmg(false)*.7);}else if(k==='ash'){for(const w of WRS)w.hp=Math.min(w.max,w.hp+w.max*.3);for(const e of E)if(e.x<170)damage(e,wDmg()*2);}else if(k==='magic'){for(const e of E)e.stun=Math.max(e.stun,2);}else if(k==='siege'){const t=E.filter(e=>e.hp>0&&!e.dead&&!e.under&&!ET[e.type].air).sort((a,b)=>b.max-a.max)[0];if(t){t.exposed=true;damage(t,rifleDmg(false)*10);}}else if(k==='gold'){addGold(Math.round(15*1.1**idxNow()));st.wall=Math.min(wallMax(),st.wall+wallMax()*.08);}else{st.wall=Math.min(wallMax(),st.wall+wallMax()*.12);st.drive=4;}banner('ПРИКАЗ КОМАНДИРА','#ffd39a');return true;}
-const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>2.0 · тестовая сборка<br>Сохранение отдельно от основной игры</p>';
-function chooseDifficulty(k){if(!DIFF[k])return;if(save.difficulty!==k)save.failures=0;save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
+const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>3.0 · Beyond the Bastion<br>Твой прогресс сохранён</p>';
+function chooseDifficulty(k){if(!DIFF[k])return;if(save.side)k=save.difficulty||k;if(save.difficulty!==k)save.failures=0;save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
 for(const [k,d] of Object.entries(DIFF)){const b=document.createElement('button');b.textContent=d.n;const t=document.createElement('small');t.textContent={easy:'Спокойная оборона',normal:'Стандартная осада',hard:'Усиленная осада',chaos:'С 21-й волны нарастает осада; поражения дают ресурсы'}[k];b.append(t);b.onclick=()=>chooseDifficulty(k);gate.append(b);}
 const archive=document.getElementById('archiveButton');archive.onclick=()=>openCommand('meta');
 const order=document.createElement('button');order.id='orderButton';order.textContent='ПРИКАЗ';order.style.cssText='position:fixed;z-index:2;top:calc(50% - min(50dvh,88.89vw) + 36px);left:calc(50% + min(17vw,9.56dvh));background:#392d28;color:#ffda9e;border:1px solid #916c4c;padding:3px 6px;font:700 10px monospace';document.body.append(order);order.onclick=commanderOrder;
 let metaPage='home';
-function showMeta(body){const tabs=node('div','slots');for(const [k,n] of [['home','Штаб'],['cards','Карты'],['research','Наука'],['legions','Легионы'],['bestiary','Враги'],['report','Отчёт']])tabs.append(button(n,()=>{metaPage=k;renderCommand();},metaPage===k?'active':''));body.append(tabs);body.append(node('p','intro','Опыт '+meta.xp+' · Осколки '+meta.shards+' · Сундуки '+meta.crates));
- if(metaPage==='home'){entry(body,{name:'Постоянный архив',note:'Карты, исследования и реликвии сохраняются между экспедициями. Прогресс сохраняется автоматически.',icon:'i_crown'});entry(body,{name:'Сундук наград',note:'Награда каждые 3 волны и за босса. '+(meta.lastLoot||'Только игровые награды.'),icon:'coin',action:['Открыть',()=>actionRefresh(openCrate)],disabled:meta.crates<1});entry(body,{name:'Приоритет целей',note:'Меняет выбор целей автоматическими бойцами.',tag:meta.priority});for(const [k,n] of [['air','ПВО'],['nearest','Ближайшие'],['heavy','Тяжёлые'],['support','Поддержка']])entry(body,{name:n,selected:meta.priority===k,action:['Выбрать',()=>actionRefresh(()=>{meta.priority=k;metaPersist();return true;})]});entry(body,{name:'Новая экспедиция',note:'Сброс боевых уровней, золота, талантов и волн; архив останется.',action:['Начать',()=>{if(confirm('Начать новую экспедицию? Архив сохранится.')){const d=save.difficulty,lang=save.lang;save=DEF();save.difficulty=d;save.lang=lang;persist();reset(false);closeCommand();}}]});}
+function showMeta(body){const tabs=node('div','slots world-tabs');for(const [k,n] of [['home','Штаб'],['cards','Карты'],['research','Наука'],['legions','Легионы'],['bestiary','Враги'],['report','Отчёт'],['world','Мир'],['legacy','Наследие'],['modes','Режимы'],['expeditions','Экспедиции'],['achievements','Награды'],['scout','Разведка'],['presets','Пресеты'],['records','Рекорды']])tabs.append(button(n,()=>{metaPage=k;renderCommand();},metaPage===k?'active':''));body.append(tabs);body.append(node('p','intro','Опыт '+meta.xp+' · Осколки '+meta.shards+' · Сундуки '+meta.crates+' · Печати '+meta.seals));if(showBeyond(body))return;
+ if(metaPage==='home'){entry(body,{name:'Постоянный архив',note:'Карты, исследования и реликвии сохраняются между экспедициями. Прогресс сохраняется автоматически.',icon:'i_crown'});entry(body,{name:'Сундук наград',note:'Награда каждые 3 волны и за босса. '+(meta.lastLoot||'Только игровые награды.'),icon:'coin',action:['Открыть',()=>actionRefresh(openCrate)],disabled:meta.crates<1});entry(body,{name:'Приоритет целей',note:'Меняет выбор целей автоматическими бойцами.',tag:meta.priority});for(const [k,n] of [['air','ПВО'],['nearest','Ближайшие'],['heavy','Тяжёлые'],['support','Поддержка']])entry(body,{name:n,selected:meta.priority===k,action:['Выбрать',()=>actionRefresh(()=>{meta.priority=k;metaPersist();return true;})]});entry(body,{name:'Пепельное наследие',note:'Перерождение и постоянные улучшения.',action:['Открыть',()=>{metaPage='legacy';renderCommand();}]});}
  if(metaPage==='cards'){for(const k of UNITS){const lv=meta.cards[k]||0;entry(body,{name:unitName(k)+' · '+lv+'/5',note:'+'+(lv*2.5)+'% эффективности. Специализация: '+(meta.spec[k]||'нет'),icon:k==='wall'?'i_aegis':k==='beam'?'i_beam':k==='squad'?'w0a':unitIcon(k),action:[lv>=5?'MAX':(2+lv)+' оск.',()=>actionRefresh(()=>metaUpgrade(meta.cards,k,2+lv,5))],disabled:lv>=5||meta.shards<2+lv});if(lv>=2)for(const [path,label,desc] of [['power','Мощь','+8% эффективности'],['utility','Тактика',k==='wall'?'+7% ремонта после волны':k==='beam'?'+15% радиуса луча':k==='squad'?'+18% HP десанта':'+12% скорости атаки']])entry(body,{name:unitName(k)+' · '+label,note:desc+'; выбор специализации постоянный.',action:[meta.spec[k]===path?'Выбрано':'4 оск.',()=>actionRefresh(()=>{if(meta.spec[k]||meta.shards<4)return false;meta.shards-=4;meta.spec[k]=path;metaPersist();return true;})],disabled:!!meta.spec[k]||meta.shards<4});}SKILLS.forEach((v,i)=>{const lv=meta.skills[i]||0;entry(body,{name:local(v.name)+' · '+lv+'/5',note:'Карточка навыка: +2.5% силы/скорости перезарядки за уровень.',icon:v.icon,action:[lv>=5?'MAX':(2+lv)+' оск.',()=>actionRefresh(()=>metaUpgrade(meta.skills,i,2+lv,5))],disabled:lv>=5||meta.shards<2+lv});});}
  if(metaPage==='research'){for(const [k,n] of [['arms','Вооружение'],['defense','Оборона'],['skills','Активные навыки'],['economy','Логистика']]){const lv=meta.research[k]||0,blocked=(k==='skills'||k==='economy')&&(meta.research.arms||0)<1&&(meta.research.defense||0)<1;entry(body,{name:n+' · '+lv+'/3',note:blocked?'Сначала изучи вооружение или оборону.':'+3.5% за уровень. Максимум 3.',action:[lv>=3?'MAX':(3+2*lv)+' оск.',()=>actionRefresh(()=>metaUpgrade(meta.research,k,3+2*lv,3))],disabled:blocked||lv>=3||meta.shards<3+2*lv});}}
  if(metaPage==='legions'){body.append(node('p','intro','Один активный командир и одна реликвия. Совпадение класса легиона, реликвии и специализации даёт +3%. Приказ: КД 40 сек.'));for(const [k,l] of Object.entries(LEGIONS))entry(body,{name:l.name,note:l.desc,selected:meta.legion===k,action:[meta.legion===k?'Активен':'Выбрать',()=>actionRefresh(()=>{const old=wallMax();meta.legion=k;st.wall=Math.min(wallMax(),st.wall/old*wallMax());metaPersist();return true;})]});for(const [k,r] of Object.entries(META_RELICS))entry(body,{name:r.name,note:unitName(r.unit)+' +'+Math.round(r.bonus*100)+'%. '+(!meta.relics.includes(k)?'Выпадает из сундуков.':''),selected:meta.relic===k,action:[meta.relic===k?'Снять':'Экипировать',()=>actionRefresh(()=>{const old=wallMax();meta.relic=meta.relic===k?null:k;st.wall=Math.min(wallMax(),st.wall/old*wallMax());metaPersist();return true;})],disabled:!meta.relics.includes(k)});}
@@ -1726,7 +1741,7 @@ function showDebug(body){
     group('Управление балансом',[['Монеты = 0',()=>{save.coins=0;},true]]);
   }else if(debugTab==='waves'){
     group('Волны',[['Рестарт волны',()=>{reset(true);st.pt=.5;}],['Скип волны',()=>{E=[];st.queue=[];st.ws='clear';}],['Волна -1',()=>step(-1)],['Волна +1',()=>step(1)],['Волна 10 (босс)',()=>go(save.stage,10)]]);
-    group('Этапы',[['Этап -1',()=>go(save.stage-1,1)],['Этап +1',()=>go(save.stage+1,1)],['Этап +10',()=>go(save.stage+10,1)],...Array.from({length:8},(_,i)=>['Регион '+(i+1),()=>go(i+1,1)])]);
+    group('Этапы',[['Этап -1',()=>go(save.stage-1,1)],['Этап +1',()=>go(save.stage+1,1)],['Этап +10',()=>go(save.stage+10,1)],...Array.from({length:BIO.length},(_,i)=>['Регион '+(i+1),()=>go(i+1,1)])]);
   }else if(debugTab==='units'){
     group('Все классы',[['Все +1',()=>adjust(UNITS,1)],['Все +10',()=>adjust(UNITS,10)],['Все -5',()=>adjust(UNITS,-5)],['Открыть всё',()=>{for(const k of UNITS)save.lv[k]=Math.max(1,save.lv[k]);layout();}]]);
     for(const k of UNITS)group(unitName(k)+' · ур. '+save.lv[k],[[ '+1',()=>adjust([k],1)],['+10',()=>adjust([k],10)]]);
@@ -1750,6 +1765,51 @@ function showDebug(body){
     group('Сохранение',[['Полный сброс',()=>{if(confirm('Сбросить боевой прогресс?')){const d=save.difficulty,lang=save.lang;save=DEF();save.difficulty=d;save.lang=lang;adm.god=false;reset(false);}},true]]);
   }
 }
+
+const EVENTS={caravan:{name:'Караван снабжения',desc:'Победа: дополнительное золото.'},merchant:{name:'Странствующий торговец',desc:'Обмен золота на осколки.'},reinforce:{name:'Подкрепление',desc:'Щит 20% HP стены на 12 сек.'},rare:{name:'Редкая охота',desc:'Дополнительные страж и гигант; победа: 3 осколка.'},ambush:{name:'Засада',desc:'Бегуны, +12% урона врагов; победа: 2 осколка.'},storm:{name:'Пепельный шторм',desc:'Темп огня −12%; победа: сундук.'}};
+const CHALLENGES={none:{n:'Обычный цикл',d:'Без ограничений.'},glass:{n:'Хрупкая крепость',d:'−25% HP стены. +2 печати за завершение.'},scarcity:{n:'Голодная осада',d:'−25% золота за врагов. +2 печати за завершение.'},fury:{n:'Ярость Бездны',d:'+25% HP и +15% урона врагов. +2 печати за завершение.'}};
+const copyState=x=>JSON.parse(JSON.stringify(x));
+function regionId(){return st?.loc>=8?st.loc-8:-1;}
+function regionRule(){return WORLD[regionId()]||null;}
+function seedHash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
+function waveRandom(){return rng(seedHash((save.side?.day||save.worldSeed||'ashen')+':'+(save.side?.round||0)+':'+idxNow()));}
+function waveEvent(){if(save.side?.kind==='rush'||(!save.side&&idxNow()<20))return null;const r=rng(seedHash('event:'+String(save.side?.day||save.worldSeed||'ashen')+':'+idxNow()+':'+(save.side?.round||0)));const keys=Object.keys(EVENTS);return save.side?.kind==='daily'||r()<.28?keys[Math.floor(r()*keys.length)]:null;}
+function worldEnemyHP(){return (save.challenge==='fury'?1.25:1)*(meta.cycles>0&&!save.side&&idxNow()<20?.8:1);}
+function worldEnemyDamage(){return (regionId()===3?1.18:regionId()===5?1.10:1)*(st.event==='ambush'?1.12:1)*(save.challenge==='fury'?1.15:1);}
+function worldTempo(){return (regionId()===1?.82:regionId()===5?.90:1)*(st.event==='storm'?.88:1);}
+function worldGold(){return (regionId()===0?1.15:1)*(save.challenge==='scarcity'?.75:1)*(meta.cycles>0&&!save.side&&idxNow()<20?1.5:1);}
+function worldTick(dt){if(st.event==='reinforce'&&!st.eventShield){st.eventShield=true;st.shield=Math.max(st.shield,wallMax()*.2);st.shieldT=Math.max(st.shieldT,12);}if(regionId()===2||regionId()===5){st.hazardT=(st.hazardT||0)+dt;if(st.hazardT>=5){st.hazardT-=5;hitWall(wallMax()*(regionId()===2?.01:.006),'poison');}}}
+function worldReward(){if(st.event){meta.stats.events++;if(st.event==='caravan')addGold(Math.round(rewardGold()*1.5));if(st.event==='rare')meta.shards+=3;if(st.event==='ambush')meta.shards+=2;if(st.event==='storm')meta.crates++;}if(idxNow()+1>=140)recordLocal('siege',idxNow()+1,save.difficulty);metaPersist();}
+function merchantBuy(){if(waveEvent()!=='merchant'||save.side||save.merchantWave===idxNow())return false;const cost=Math.max(50,Math.round(rewardGold()*.5));if(save.coins<cost)return false;save.coins-=cost;save.merchantWave=idxNow();meta.shards+=2;persist();metaPersist();return true;}
+function rebirthReward(w,challenge){return w<80?0:Math.floor(w/40)+(challenge&&challenge!=='none'?2:0);}
+function rebirth(challenge='none'){if(save.side||meta.expedition||idxNow()<80||!CHALLENGES[challenge])return false;const completed=idxNow(),previous=save.challenge||'none',old=save;meta.seals+=rebirthReward(completed,previous);meta.cycles++;if(previous!=='none')meta.challengeWins[previous]=(meta.challengeWins[previous]||0)+1;recordLocal('cycle',completed,old.difficulty);save=DEF();save.difficulty=old.difficulty;save.lang=old.lang;save.mute=old.mute;save.auto=old.auto;save.career=copyState(old.career);save.challenge=challenge;save.worldSeed='cycle-'+meta.cycles;save.coins=100+50*Math.min(4,meta.legacy.march||0);save.lv.wall=1+Math.min(4,meta.legacy.march||0);save.lv.rifle=1+Math.min(4,meta.legacy.march||0);metaPersist();persist();reset(false);return true;}
+function legacyBuy(k){if(!['arms','guard','skills','march'].includes(k)||save.side)return false;const n=meta.legacy[k]||0;if(n>=4||meta.seals<1+n)return false;const old=wallMax();meta.seals-=1+n;meta.legacy[k]=n+1;st.wall=Math.min(wallMax(),st.wall/old*wallMax());metaPersist();return true;}
+function recordLocal(kind,score,difficulty){const a=meta.records;const old=a.find(x=>x.kind===kind&&x.difficulty===difficulty);if(!old||score>old.score){if(old)a.splice(a.indexOf(old),1);a.push({kind,score,difficulty,date:new Date().toISOString().slice(0,10)});}}
+function dayKey(){return new Date().toISOString().slice(0,10);}
+function startSide(kind){if(save.side||difficultyPending||idxNow()<10||!['rush','daily'].includes(kind)||save.hirePending)return false;const original=copyState(save),day=dayKey();if(kind==='daily'&&meta.dailyClaims[day])return false;const stage=Math.max(1,Math.min(14,original.stage));save.side={kind,round:0,day,stage,original};save.stage=stage;save.wave=kind==='rush'?10:Math.min(8,original.wave);save.failures=0;save.hirePending=null;save.challenge='none';reset(false);persist();return true;}
+function sideWaveDone(){const m=save.side;m.round++;if(m.round>=(m.kind==='rush'?4:3)){finishSide(true);return;}if(m.kind==='daily')save.wave++;st.wall=Math.min(wallMax(),st.wall+wallMax()*.18);st.eventShield=false;st.ws='pause';st.pt=2;st.adapt=0;persist();}
+function finishSide(won){const m=save.side;if(!m)return false;const difficultyId=save.difficulty;recordLocal(m.kind,m.round,difficultyId);if(won){if(m.kind==='rush'){const key=difficultyId+':'+m.stage;if(!meta.rushClaims[key]){meta.rushClaims[key]=1;meta.shards+=8;meta.crates+=2;meta.stats.rush++;}}else if(!meta.dailyClaims[m.day]){meta.dailyClaims[m.day]=1;meta.shards+=5;meta.crates++;meta.stats.daily++;}}save=m.original;persist();metaPersist();reset(false);banner(won?'ИСПЫТАНИЕ ПРОЙДЕНО':'ВОЗВРАЩЕНИЕ В КАМПАНИЮ','#ffd39a');return true;}
+function reserveActive(k){return !!save.bench?.[k]||meta.expedition?.k===k;}
+function setReserve(k){if(save.side||!UNIT_CAP[k]||save.lv[k]<1||meta.expedition?.k===k)return false;save.bench??={};if(!save.bench[k]&&SOL.length<=1&&SOL.some(s=>s.k===k))return false;save.bench[k]=!save.bench[k];layout();persist();return true;}
+const EXPEDITIONS=[{n:'Разведка',ms:300000,shards:2,crates:0},{n:'Караван',ms:1800000,shards:5,crates:1},{n:'Дальняя экспедиция',ms:7200000,shards:12,crates:2}];
+function sendExpedition(k,i){const e=EXPEDITIONS[i];if(save.side||!e||meta.expedition||!save.bench?.[k]||!save.lv[k]||!UNIT_CAP[k])return false;meta.expedition={k,i,end:Date.now()+e.ms};metaPersist();layout();return true;}
+function claimExpedition(){const x=meta.expedition;if(!x||Date.now()<x.end)return false;const e=EXPEDITIONS[x.i];if(!e)return false;meta.shards+=e.shards;meta.crates+=e.crates;meta.stats.expeditions++;meta.expedition=null;metaPersist();layout();return true;}
+function savePreset(i){if(save.side)return false;meta.presets[i]={deck:copyState(save.deck),equipped:[...save.equipped],priority:meta.priority,legion:meta.legion,relic:meta.relic,bench:copyState(save.bench||{})};metaPersist();return true;}
+function loadPreset(i){const p=meta.presets[i];if(!p||save.side||['spawn','clear'].includes(st.ws))return false;const old=wallMax();save.deck=copyState(p.deck);save.equipped=[...p.equipped];save.bench=copyState(p.bench||{});meta.priority=p.priority;meta.legion=p.legion;meta.relic=meta.relics.includes(p.relic)?p.relic:null;layout();if(!SOL.length){save.bench={};layout();}st.wall=Math.min(wallMax(),st.wall/old*wallMax());persist();metaPersist();return true;}
+const ACH=[['wave20','Первый рубеж',()=>meta.best,20,3],['wave80','Ветеран кампании',()=>meta.best,80,10],['wave140','Покоритель Бездны',()=>meta.best,140,20],['kill1000','Тысяча пепла',()=>Math.max(meta.stats.kills,save.career.kills),1000,5],['boss10','Охотник на титанов',()=>Math.max(meta.stats.bosses,save.career.bosses),10,8],['chaos40','Через Хаос',()=>meta.stats.chaos,40,8],['chaos80','Владыка Хаоса',()=>meta.stats.chaos,80,15],['beam500','Свет в пустоте',()=>save.career.beamKills,500,5],['hordes25','Разрушитель орд',()=>save.career.hordes,25,5],['cycle1','Возрождённый',()=>meta.cycles,1,8],['exp3','Следопыт',()=>meta.stats.expeditions,3,5],['rush1','Босс-марафон',()=>meta.stats.rush,1,8],['daily3','Три дня осады',()=>meta.stats.daily,3,5],['events10','Странник',()=>meta.stats.events,10,5],['challenge1','Испытанный пеплом',()=>Object.values(meta.challengeWins).reduce((a,b)=>a+b,0),1,8]];
+function claimAchievement(id){const a=ACH.find(x=>x[0]===id);if(!a||save.side||meta.achievements[id]||a[2]()<a[3])return false;meta.achievements[id]=true;meta.shards+=a[4];meta.crates++;metaPersist();return true;}
+function showBeyond(body){const page=metaPage;if(!['world','legacy','modes','expeditions','achievements','scout','presets','records'].includes(page))return false;
+const info=(name,note)=>entry(body,{name,note});const act=(name,note,label,fn,disabled=false)=>entry(body,{name,note,action:[label,()=>actionRefresh(fn)],disabled});
+if(page==='world'){info('Beyond the Bastion','Регионы 9–14: волны 81–140. После 140 — бесконечная осада.');WORLD.forEach((r,i)=>entry(body,{name:(i+9)+' · '+r.name[1],note:r.desc,selected:regionId()===i,tag:save.stage>=i+9?'Открыто':'Закрыто'}));const e=EVENTS[waveEvent()];info('Событие волны',e?e.name+' · '+e.desc:'Нет');if(waveEvent()==='merchant')act('Торговец','2 осколка за '+fmt(Math.max(50,Math.round(rewardGold()*.5)))+' золота','Купить',merchantBuy,!!save.side||save.merchantWave===idxNow()||save.coins<Math.max(50,Math.round(rewardGold()*.5)));}
+if(page==='legacy'){info('Пепельные печати: '+meta.seals,'Циклы: '+meta.cycles+' · После 80 волн доступно перерождение. Архив и достижения сохраняются. Первые 20 волн нового цикла: +50% золота, −20% HP врагов.');for(const [k,v] of Object.entries(CHALLENGES))act(v.n,v.d+' Награда текущего цикла: '+rebirthReward(idxNow(),save.challenge)+' печатей.','Переродиться',()=>confirm('Начать новый цикл? Боевой прогресс сбросится.')&&rebirth(k),idxNow()<80||!!save.side||!!meta.expedition);if(meta.expedition)info('Экспедиция в пути','Заверши экспедицию перед перерождением.');for(const [k,n,d] of [['arms','Наследие оружия','+2.5% боевой силы'],['guard','Наследие защиты','+2.5% стены и техножреца'],['skills','Наследие магии','+2.5% навыков'],['march','Ускоренный марш','+50 стартового золота и +1 уровень стены и стрелков']]){const lv=meta.legacy[k]||0;act(n+' '+lv+'/4',d+' за уровень.',(lv+1)+' печ.',()=>legacyBuy(k),lv>=4||meta.seals<lv+1||!!save.side);}}
+if(page==='modes'){info('Дополнительные режимы','Текущий билд. Боевые ресурсы испытания не переносятся в кампанию. Вход после 10 волн.');if(save.side)act('Активный режим: '+save.side.kind,'Раунд '+(save.side.round+1),'Выйти',()=>finishSide(false));else{act('Boss Rush','Четыре титана разных фракций подряд. 8 осколков + 2 сундука за первую победу на этапе и сложности.','В бой',()=>{if(startSide('rush'))closeCommand();return false;},idxNow()<10);act('Ежедневное испытание','Три волны с событиями. Награда раз в сутки UTC: 5 осколков + сундук.','В бой',()=>{if(startSide('daily'))closeCommand();return false;},idxNow()<10||!!meta.dailyClaims[dayKey()]);}info('Бесконечная осада','После 140-й волны. '+(idxNow()>=140?'Активна.':'Осталось '+(140-idxNow())+' волн.'));}
+if(page==='expeditions'){info('Резервные бойцы','Выведи одного бойца класса из гарнизона. Экспедиции работают по реальному времени, включая офлайн.');if(meta.expedition){const x=meta.expedition;act(EXPEDITIONS[x.i].n+' · '+unitName(x.k),Date.now()>=x.end?'Отряд вернулся.':'Осталось '+Math.ceil((x.end-Date.now())/60000)+' мин.','Забрать',claimExpedition,Date.now()<x.end);}for(const k of Object.keys(UNIT_CAP).filter(k=>save.lv[k]>0)){act(unitName(k),reserveActive(k)?'В резерве':'В гарнизоне',save.bench?.[k]?'Вернуть':'В резерв',()=>setReserve(k),!!save.side||meta.expedition?.k===k);if(save.bench?.[k]&&!meta.expedition)EXPEDITIONS.forEach((x,i)=>act(x.n,x.shards+' оск. · '+x.crates+' сундуков · '+x.ms/60000+' мин.','Отправить',()=>sendExpedition(k,i),!!save.side));}}
+if(page==='achievements'){for(const [id,n,get,goal,reward] of ACH){const got=!!meta.achievements[id];entry(body,{name:n,note:'Награда: '+reward+' оск. + сундук',progress:[Math.min(goal,get()),goal],action:[got?'Получено':'Забрать',()=>actionRefresh(()=>claimAchievement(id))],disabled:got||get()<goal||!!save.side});}}
+if(page==='scout'){const active=['spawn','clear'].includes(st.ws),oldWave=save.wave,oldStage=save.stage,oldLoc=st.loc;let q,event;try{if(active&&!save.side){save.wave++;if(save.wave>10){save.wave=1;save.stage++;}st.loc=locIndex(save.stage);}q=buildWave();event=waveEvent();}finally{save.wave=oldWave;save.stage=oldStage;st.loc=oldLoc;}info(active&&!save.side?'Следующая волна':'Предстоящий состав','Базовый состав без призывов и слияний. '+(event?EVENTS[event].name+' — '+EVENTS[event].desc:'Событий нет.'));const counts={};q.flat().forEach(k=>counts[k]=(counts[k]||0)+1);Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>info((ENEMY_INFO[k]?.n||k)+' × '+n,ENEMY_INFO[k]?.desc||''));}
+if(page==='presets'){info('Три пресета','Этажи, навыки, командир, реликвия, резерв и приоритет. Применение между волнами.');for(let i=0;i<3;i++){act('Слот '+(i+1),meta.presets[i]?'Перезаписать текущим билдом':'Пустой слот','Сохранить',()=>savePreset(i),!!save.side);act('Применить '+(i+1),meta.presets[i]?'Восстановить расстановку':'Не сохранён','Применить',()=>loadPreset(i),!meta.presets[i]||!!save.side||['spawn','clear'].includes(st.ws));}}
+if(page==='records'){info('Локальная таблица лидеров','Личные рекорды по сложности на устройстве. Онлайн-таблица требует отдельного сервера.');info('Кампания',meta.best+' пройденных волн');for(const r of [...meta.records].sort((a,b)=>b.score-a.score))info(({siege:'Осада',rush:'Boss Rush',daily:'Ежедневное',cycle:'Цикл'}[r.kind]||r.kind)+' · '+(DIFF[r.difficulty]?.n||r.difficulty),r.score+' · '+r.date);}
+return true;}
+
 // Run the real fixed-step engine on isolated synthetic loadouts; restore live state.
 function runSimulations(){const backup={save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome,god:adm.god};const results=[];simulating=true;try{for(const difficultyId of Object.keys(DIFF))for(const [stage,wave,level] of [[1,1,1],[4,5,24],[8,10,50]]){save=DEF();meta=freshMeta();save.difficulty=difficultyId;save.stage=stage;save.wave=wave;save.mute=true;save.lv.wall=level;save.lv.rifle=level;save.lv.beam=level;save.lv.squad=level;for(const k of ['flame','cannon','heavy','rocket','psyker','tech'])save.lv[k]=stage===1?0:Math.max(1,level-12);adm.god=false;reset(false);const initial=idxNow();let ticks=0;for(;ticks<60*90&&idxNow()===initial&&!st.over;ticks++)update(1/60);results.push({level,difficulty:difficultyId,wave:stage+'-'+wave,result:st.over?'loss':idxNow()>initial?'win':'timeout',seconds:Math.round(ticks/60),hp:Math.round(100*st.wall/wallMax()),coins:Math.round(save.coins),finite:Number.isFinite(st.wall)&&E.every(e=>Number.isFinite(e.hp))});}}finally{({save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome}=backup);adm.god=backup.god;simulating=false;}return results;}
 if(new URLSearchParams(location.search).has('test'))window.ABTest={runSimulations,chooseDifficulty,state:()=>({save,meta,st,E,WRS,SOL}),spawnEnemy,update,damage,reset,commanderOrder,openCrate,metaUpgrade,openCommand,draw,wallMax,hitWall,metaReward,enemyAbility,unitName};
