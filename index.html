@@ -237,7 +237,9 @@ const towerHint=()=>save.lang==='ru'?'Улучшите бастион':'Upgrade 
 const unitIcon=k=>k==='rifle'?'tro1':k==='flame'?'fla1':k==='cannon'?'sn1':k+'1';
 const visibleUpgrades=()=>{const all=UPG.filter(u=>!HIRE.includes(u.id)||save.lv[u.id]>0),page=Math.min(st.upPage||0,Math.max(0,Math.ceil(all.length/4)-1));return all.slice(page*4,page*4+4);};
 function upCost(u){return Math.round(u.base*Math.pow(u.mul,Math.min(12,save.lv[u.id]))*Math.pow(1.075,Math.max(0,save.lv[u.id]-12))*(1-.08*PK('forgecraft')));}
-const difficulty=()=>DIFF[save.difficulty]||DIFF.normal;
+// Chaos escalation begins after the first two regions; bounded in endless mode.
+function chaosRamp(index){return Math.max(0,Math.min(1,(index-19)/60));}
+const difficulty=()=>{const d=DIFF[save.difficulty]||DIFF.normal;if(save.difficulty!=='chaos')return d;const p=chaosRamp(idxNow());return {...d,hp:d.hp*(1+.95*p),dmg:d.dmg*(1+.55*p),cap:d.cap+.5*p};};
 const retryRelief=()=>Math.max(.35,.86**(save.failures||0));
 const PK=id=>save.run.perk[id]||0;
 const tk=()=>Math.min(1,save.run.corr/100);
@@ -1690,7 +1692,7 @@ function recordDefeat(){const causes=Object.entries(st.waveLeaks||{}).sort((a,b)
 function commanderOrder(){if(difficultyPending||st.over||st.ws==='cards'||(st.commandCD||0)>st.t)return false;st.commandCD=st.t+40;const k=meta.legion;if(k==='steel'){st.shield=Math.max(st.shield,wallMax()*.3);st.shieldT=8;}else if(k==='fire'){for(const e of E)if(!ET[e.type].air)ignite(e,rifleDmg(false)*.7);}else if(k==='ash'){for(const w of WRS)w.hp=Math.min(w.max,w.hp+w.max*.3);for(const e of E)if(e.x<170)damage(e,wDmg()*2);}else if(k==='magic'){for(const e of E)e.stun=Math.max(e.stun,2);}else if(k==='siege'){const t=E.filter(e=>e.hp>0&&!e.dead&&!e.under&&!ET[e.type].air).sort((a,b)=>b.max-a.max)[0];if(t){t.exposed=true;damage(t,rifleDmg(false)*10);}}else if(k==='gold'){addGold(Math.round(15*1.1**idxNow()));st.wall=Math.min(wallMax(),st.wall+wallMax()*.08);}else{st.wall=Math.min(wallMax(),st.wall+wallMax()*.12);st.drive=4;}banner('ПРИКАЗ КОМАНДИРА','#ffd39a');return true;}
 const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>2.0 · тестовая сборка<br>Сохранение отдельно от основной игры</p>';
 function chooseDifficulty(k){if(!DIFF[k])return;if(save.difficulty!==k)save.failures=0;save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
-for(const [k,d] of Object.entries(DIFF)){const b=document.createElement('button');b.textContent=d.n;const t=document.createElement('small');t.textContent={easy:'Спокойная оборона',normal:'Стандартная осада',hard:'Усиленная осада',chaos:'Поражения дают ресурсы и облегчают повтор'}[k];b.append(t);b.onclick=()=>chooseDifficulty(k);gate.append(b);}
+for(const [k,d] of Object.entries(DIFF)){const b=document.createElement('button');b.textContent=d.n;const t=document.createElement('small');t.textContent={easy:'Спокойная оборона',normal:'Стандартная осада',hard:'Усиленная осада',chaos:'С 21-й волны нарастает осада; поражения дают ресурсы'}[k];b.append(t);b.onclick=()=>chooseDifficulty(k);gate.append(b);}
 const archive=document.getElementById('archiveButton');archive.onclick=()=>openCommand('meta');
 const order=document.createElement('button');order.id='orderButton';order.textContent='ПРИКАЗ';order.style.cssText='position:fixed;z-index:2;top:calc(50% - min(50dvh,88.89vw) + 36px);left:calc(50% + min(17vw,9.56dvh));background:#392d28;color:#ffda9e;border:1px solid #916c4c;padding:3px 6px;font:700 10px monospace';document.body.append(order);order.onclick=commanderOrder;
 let metaPage='home';
