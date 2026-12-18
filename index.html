@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
-<title>Ashen Bastion 3.3</title>
+<title>Ashen Bastion 3.4</title>
 <meta name="claude:search" content="Ashen Bastion: a dark sci-fi gothic pixel-art defense game for phones. Laser infantry, yellow flamers, gas-mask snipers and armored sortie giants defend a tower against huge swarms of insectoid hordes, tusked brutes and a horned cult with giant bosses. Aim a warp beam, pick mutation cards, risk corruption. English and Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -111,11 +111,23 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 @keyframes rewardEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes chestShake{0%,100%{transform:none}15%,45%,75%{transform:rotate(-5deg) scale(1.03)}30%,60%{transform:rotate(5deg) scale(1.03)}}@keyframes chestLid{0%,38%{transform:none}100%{transform:perspective(230px) rotateX(72deg) translateY(-12px)}}@keyframes chestUnlock{to{opacity:0;transform:translateY(-12px) scale(.6)}}@keyframes chestLight{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1.2)}}@keyframes rewardGlow{to{opacity:1;transform:scale(1.3)}}@keyframes rewardSpark{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.2)}}@keyframes rewardItem{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-height:460px){.reward-stage{height:112px}.reward-chest{scale:.78}.reward-stage.compact{height:52px}.reward-head{padding-top:9px}.reward-head h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.reward-panel,.reward-item,.reward-opening *{animation:none!important}}
+
+/* Compact tactics: anchored to the right edge of the game, not across the field. */
+#quickDock{position:fixed;z-index:3;right:calc(50% - min(50vw,28.125dvh) + 4px);top:calc(50% - min(50dvh,88.8889vw) + min(15.15625dvh,26.9444vw));display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:max-content;max-width:min(90vw,50dvh);pointer-events:none;font:600 clamp(11px,3.1vw,14px)/1.2 system-ui,sans-serif}
+#quickToggle{pointer-events:auto;width:clamp(34px,11vw,42px);height:clamp(38px,11vw,44px);padding:0;display:grid;place-items:center;border:1px solid #a78056;border-radius:6px 0 0 6px;background:#28212deb;color:#ffdb9e;font:700 23px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0007;touch-action:manipulation}
+#quickToggle:focus-visible{outline:2px solid #ffe2a5;outline-offset:2px}
+#quickToggle[aria-expanded=true]{background:#563c31}
+#quickNav{position:static;inset:auto;transform:none;width:min(174px,48vw,31dvh);height:auto;display:flex;flex-direction:column;gap:4px;padding:5px;box-sizing:border-box;background:#17141ef5;border:1px solid #8d6b50;border-radius:7px;box-shadow:0 8px 20px #0009;pointer-events:auto;animation:quickSlide .14s ease-out;font:inherit}
+#quickNav button{min-height:43px;align-items:flex-start;text-align:left;gap:3px;padding:6px 9px;width:100%;box-sizing:border-box;font-size:1em}
+#quickNav small{font-size:.84em;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@keyframes quickSlide{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#quickNav{animation:none}}
+@media(max-height:430px){#quickNav{max-height:calc(100dvh - 100px);overflow:auto}#quickNav button{min-height:36px}}
 </style>
 </head>
 <body>
 <canvas tabindex="0" id="c" aria-label="Ashen Bastion game" role="img"></canvas>
-<nav id="battleNav" aria-label="Main navigation" hidden></nav><nav id="quickNav" aria-label="Battle actions" hidden></nav><section id="difficultyGate"></section>
+<nav id="battleNav" aria-label="Main navigation" hidden></nav><div id="quickDock" hidden><button id="quickToggle" type="button" aria-label="Тактическое меню" aria-expanded="false" aria-controls="quickNav"><span aria-hidden="true">☰</span></button><nav id="quickNav" aria-label="Тактические действия" hidden></nav></div><section id="difficultyGate"></section>
 <section id="command" class="command" hidden aria-label="Bastion command"></section>
 <section id="rewardOverlay" class="reward-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="rewardTitle"></section>
 <script>
@@ -1093,7 +1105,7 @@ function buyUpgrade(i){const u=visibleUpgrades()[i];if(!u||st.ws==='cards'||st.o
 function startHold(i,e){stopHold();if(!buyUpgrade(i))return;const h=holdUpgrade={id:e.pointerId,i,timer:null};cv.setPointerCapture(e.pointerId);const repeat=()=>{if(holdUpgrade!==h)return;if(document.hidden||st.menu||adm.open||!buyUpgrade(i)){stopHold();return;}h.timer=setTimeout(repeat,110);};h.timer=setTimeout(repeat,350);}
 function setBeam(x){st.btx=save.aim=Math.max(WALLX+4,Math.min(W-10,x));}
 cv.addEventListener('pointerdown',e=>{
-  e.preventDefault();if(commandPage||rewardState)return;const [x,y]=pt(e);
+  e.preventDefault();if(commandPage||rewardState)return;if(quickOpen){setQuickOpen(false);return;}const [x,y]=pt(e);
   initAudio();resumeAudio();
   if(inR(x,y,LANGB)){save.lang=save.lang==='en'?'ru':'en';persist();sfx('click');return;}
   if(inR(x,y,SNDB)){save.mute=!save.mute;if(master)master.gain.value=save.mute?0:0.9;persist();if(!save.mute)sfx('click');return;}
@@ -1585,6 +1597,7 @@ function button(label,fn,cls,disabled=false){
 }
 function openCommand(page){
   if(rewardState)return;
+  if(quickOpen)setQuickOpen(false,true);
   if(!commandPage)commandOpener=document.activeElement;
   stopHold();st.joy=null;st.fireId=null;st.drag=null;
   commandPage=page;commandSlot=0;command.hidden=false;sfx('click');renderCommand();syncBattleUI();
@@ -1599,6 +1612,7 @@ command.setAttribute('role','dialog');
 command.setAttribute('aria-modal','true');
 document.addEventListener('keydown',event=>{
   if(rewardState){if(event.key==='Escape'){event.preventDefault();if(rewardState.revealed)closeReward();else revealReward();}else if(event.key==='Tab'){event.preventDefault();rewardState.close.focus();}return;}
+  if(quickOpen&&event.key==='Escape'){event.preventDefault();setQuickOpen(false,true);return;}
   if(!commandPage)return;
   if(event.key==='Escape'){closeCommand();return;}
   if(event.key!=='Tab')return;
@@ -1767,11 +1781,11 @@ function enemyAbility(e,dt){if(e.type==='suicide'&&e.x<WALLX+32){hitWall(e.dmg*2
 function targetScore(e,dx,k){const d=ET[e.type],p=meta.priority;if(p==='nearest')return dx;if(p==='heavy')return dx-(d.boss?210:d.armor||e.count?105:0)-(d.air?25:0);if(p==='support')return dx-(['necromancer','guardian','mortar','suicide'].includes(e.type)?170:0)-(d.air?60:0);return dx-(d.air?160:0);}
 function recordDefeat(){const causes=Object.entries(st.waveLeaks||{}).sort((a,b)=>b[1]-a[1]);meta.report={wave:save.stage+'-'+save.wave,damage:Math.round(st.waveDamage||0),seconds:Math.round(st.t-(st.waveStart||0)),life:Number((st.lifeAvg||0).toFixed(1)),causes:causes.slice(0,3),left:E.filter(e=>!e.dead&&e.hp>0).length};metaPersist();}
 function commanderOrder(){if(difficultyPending||st.over||st.ws==='cards'||(st.commandCD||0)>st.t)return false;st.commandCD=st.t+40;const k=meta.legion;if(k==='steel'){st.shield=Math.max(st.shield,wallMax()*.3);st.shieldT=8;}else if(k==='fire'){for(const e of E)if(!ET[e.type].air)ignite(e,rifleDmg(false)*.7);}else if(k==='ash'){for(const w of WRS)w.hp=Math.min(w.max,w.hp+w.max*.3);for(const e of E)if(e.x<170)damage(e,wDmg()*2);}else if(k==='magic'){for(const e of E)e.stun=Math.max(e.stun,2);}else if(k==='siege'){const t=E.filter(e=>e.hp>0&&!e.dead&&!e.under&&!ET[e.type].air).sort((a,b)=>b.max-a.max)[0];if(t){t.exposed=true;damage(t,rifleDmg(false)*10);}}else if(k==='gold'){addGold(Math.round(15*1.1**idxNow()));st.wall=Math.min(wallMax(),st.wall+wallMax()*.08);}else{st.wall=Math.min(wallMax(),st.wall+wallMax()*.12);st.drive=4;}banner('ПРИКАЗ КОМАНДИРА','#ffd39a');return true;}
-const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>3.3 · Reward Reveal<br>Твой прогресс сохранён</p>';
+const gate=document.getElementById('difficultyGate');let difficultyPending=true;gate.innerHTML='<h1>ASHEN BASTION</h1><p>3.4 · Compact Tactics<br>Твой прогресс сохранён</p>';
 function chooseDifficulty(k){if(!DIFF[k])return;if(save.side)k=save.difficulty||k;if(save.difficulty!==k){save.failures=0;save.adapt=0;}save.difficulty=k;difficultyPending=false;gate.hidden=true;persist();reset(false);}
 for(const [k,d] of Object.entries(DIFF)){const b=document.createElement('button');b.textContent=d.n;const t=document.createElement('small');t.textContent={easy:'Спокойная оборона',normal:'Стандартная осада',hard:'Усиленная осада',chaos:'С 21-й волны нарастает осада; поражения дают ресурсы'}[k];b.append(t);b.onclick=()=>chooseDifficulty(k);gate.append(b);}
-const battleNav=document.getElementById('battleNav'),quickNav=document.getElementById('quickNav');
-const order=button('Приказ',()=>{if(!commandPage&&!st.menu)commanderOrder();},'quick-button');order.id='orderButton';
+const battleNav=document.getElementById('battleNav'),quickNav=document.getElementById('quickNav'),quickDock=document.getElementById('quickDock'),quickToggle=document.getElementById('quickToggle');let quickOpen=false;
+const order=button('Приказ',()=>{if(!commandPage&&!st.menu&&!rewardState){setQuickOpen(false,true);commanderOrder();}},'quick-button');order.id='orderButton';
 let metaPage='home';
 function showMeta(body){body.append(node('p','resource-line','Осколки '+meta.shards+'  ·  Сундуки '+meta.crates+'  ·  Печати '+meta.seals));if(showUIPage(body)||showBeyond(body))return;
  if(metaPage==='home'){entry(body,{name:'Постоянный архив',note:'Карты, исследования и реликвии сохраняются между экспедициями. Прогресс сохраняется автоматически.',icon:'i_crown'});entry(body,{name:'Сундук наград',note:'Награда каждые 3 волны и за босса. '+(meta.lastLoot||'Только игровые награды.'),icon:'coin',action:['Открыть',()=>actionRefresh(openCrate)],disabled:meta.crates<1});entry(body,{name:'Приоритет целей',note:'Меняет выбор целей автоматическими бойцами.',tag:meta.priority});for(const [k,n] of [['air','ПВО'],['nearest','Ближайшие'],['heavy','Тяжёлые'],['support','Поддержка']])entry(body,{name:n,selected:meta.priority===k,action:['Выбрать',()=>actionRefresh(()=>{meta.priority=k;metaPersist();return true;})]});entry(body,{name:'Пепельное наследие',note:'Перерождение и постоянные улучшения.',action:['Открыть',()=>{metaPage='legacy';renderCommand();}]});}
@@ -1936,10 +1950,11 @@ function showUIPage(body){const p=metaPage,info=(name,note)=>entry(body,{name,no
  if(p==='adapt'){const box=node('div','ui-metric');box.append(node('span','','Дополнительное здоровье врагов'),node('strong','','×'+adaptiveFactor().toFixed(2)),node('p','intro','Состояние: '+(st.adaptMode||'ожидание')+' · Жизнь мелких врагов: '+(st.lifeSamples?(st.lifeAvg||0).toFixed(1)+' сек.':'нет замеров')));body.append(box);info('Как работает','Убийства быстрее 2 секунд повышают множитель. Когда враги доживают до стены или бастион теряет HP, множитель снижается. Он сохраняется между волнами.');info('Базовый лейтгейм','Текущее усиление HP и урона: +'+Math.round((lateBoost()-1)*100)+'%. Поражений подряд: '+save.failures+'.');return true;}
  if(p==='guide'){info('1. Улучшай бастион и стрелков','Золото падает с врагов. Удерживай кнопку улучшения для повторных покупок.');info('2. Управляй боем','Води пальцем по полю для луча. Нажми «Боец» для ручной стрельбы. Три навыка и приказ командира работают отдельно.');info('3. Настрой армию','В разделе «Армия» выбери этажи, цели, навыки, легион и реликвию.');info('4. Развивай аккаунт','Награды → сундуки; Развитие → карточки, специализации, исследования.');info('5. Открывай мир','После 10 волн — испытания; с 21-й — события; после 80 — перерождение и новые регионы; после 140 — бесконечная осада.');return true;}
  return false;}
-const battleButtons={};const quickButtons={};function quickButton(k,title,go){const b=button('',go,'quick-button');const t=node('span','',title),sub=node('small','','');b.append(t,sub);quickButtons[k]={b,t,sub};quickNav.append(b);return b;}
-function initBattleUI(){for(const [k,n,icon] of UI_NAV){const b=button('',()=>{if(k==='battle'){if(commandPage)closeCommand();return;}openCommand(k);},'');b.append(commandIcon(icon),node('span','',n));const badge=node('span','ui-badge','');badge.hidden=true;b.append(badge);battleNav.append(b);battleButtons[k]={b,badge};}
+const battleButtons={};const quickButtons={};function quickButton(k,title,go){const b=button('',()=>{setQuickOpen(false,true);go();},'quick-button');const t=node('span','',title),sub=node('small','','');b.append(t,sub);quickButtons[k]={b,t,sub};quickNav.append(b);return b;}
+function initBattleUI(){quickToggle.addEventListener('click',()=>setQuickOpen(!quickOpen,true));document.addEventListener('pointerdown',e=>{if(quickOpen&&!quickDock.contains(e.target)&&e.target!==cv)setQuickOpen(false);});for(const [k,n,icon] of UI_NAV){const b=button('',()=>{if(k==='battle'){if(commandPage)closeCommand();return;}openCommand(k);},'');b.append(commandIcon(icon),node('span','',n));const badge=node('span','ui-badge','');badge.hidden=true;b.append(badge);battleNav.append(b);battleButtons[k]={b,badge};}
  quickButton('scout','Разведка',()=>openMeta('scout'));const ot=node('span','','Приказ'),os=node('small','','Готов');order.replaceChildren(ot,os);quickButtons.order={b:order,t:ot,sub:os};quickNav.append(order);quickButton('event','Событие',()=>openMeta('event'));quickButton('adapt','Угроза',()=>openMeta(st.over?'report':'adapt'));}
-function syncBattleUI(force=false){const hide=difficultyPending||!!commandPage||!!st.menu||st.ws==='cards'||!!rewardState;battleNav.hidden=hide;quickNav.hidden=hide;if(hide)return;const t=performance.now();if(!force&&t-uiLastSync<150)return;uiLastSync=t;const n=rewardReady(),r=battleButtons.rewards;if(r){r.badge.hidden=n===0;r.badge.textContent=n>99?'99+':String(n);r.b.classList.toggle('has-reward',n>0);}
+function setQuickOpen(open,focus=false){quickOpen=!!open&&!quickDock.hidden;quickNav.hidden=!quickOpen;quickToggle.setAttribute('aria-expanded',String(quickOpen));quickToggle.setAttribute('aria-label',quickOpen?'Закрыть тактическое меню':'Открыть тактическое меню');quickToggle.firstElementChild.textContent=quickOpen?'×':'☰';if(focus){if(quickOpen)quickNav.querySelector('button:not(:disabled)')?.focus();else quickToggle.focus();}}
+function syncBattleUI(force=false){const hide=difficultyPending||!!commandPage||!!st.menu||st.ws==='cards'||!!rewardState;battleNav.hidden=hide;quickDock.hidden=hide;if(hide){if(quickOpen)setQuickOpen(false);return;}quickNav.hidden=!quickOpen;const t=performance.now();if(!force&&t-uiLastSync<150)return;uiLastSync=t;const n=rewardReady(),r=battleButtons.rewards;if(r){r.badge.hidden=n===0;r.badge.textContent=n>99?'99+':String(n);r.b.classList.toggle('has-reward',n>0);}
  const cd=Math.max(0,Math.ceil((st.commandCD||0)-st.t));quickButtons.order.sub.textContent=cd?cd+' сек.':'Готов';order.disabled=!!cd||st.over;quickButtons.order.b.setAttribute('aria-label','Приказ командира: '+(cd?cd+' секунд до готовности':'готов'));
  const k=st.event||waveEvent();quickButtons.event.sub.textContent=k?EVENTS[k].name:'Нет';quickButtons.event.b.classList.toggle('has-reward',!!k);quickButtons.scout.sub.textContent=['spawn','clear'].includes(st.ws)?'След. волна':'Состав волны';quickButtons.adapt.t.textContent=st.over?'Отчёт':'Угроза';quickButtons.adapt.sub.textContent=st.over?'Причина':'×'+adaptiveFactor().toFixed(2);quickButtons.adapt.b.classList.toggle('has-reward',st.over);}
 
@@ -1966,7 +1981,7 @@ function closeReward(){const r=rewardState;if(!r||!r.revealed)return false;if(re
 
 // Run the real fixed-step engine on isolated synthetic loadouts; restore live state.
 function runSimulations(){const backup={save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome,god:adm.god};const results=[];simulating=true;try{for(const difficultyId of Object.keys(DIFF))for(const [stage,wave,level] of [[1,1,1],[4,5,24],[8,10,50]]){save=DEF();meta=freshMeta();save.difficulty=difficultyId;save.stage=stage;save.wave=wave;save.mute=true;save.lv.wall=level;save.lv.rifle=level;save.lv.beam=level;save.lv.squad=level;for(const k of ['flame','cannon','heavy','rocket','psyker','tech'])save.lv[k]=stage===1?0:Math.max(1,level-12);adm.god=false;reset(false);const initial=idxNow();let ticks=0;for(;ticks<60*90&&idxNow()===initial&&!st.over;ticks++)update(1/60);results.push({level,difficulty:difficultyId,wave:stage+'-'+wave,result:st.over?'loss':idxNow()>initial?'win':'timeout',seconds:Math.round(ticks/60),hp:Math.round(100*st.wall/wallMax()),coins:Math.round(save.coins),finite:Number.isFinite(st.wall)&&E.every(e=>Number.isFinite(e.hp))});}}finally{({save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome}=backup);adm.god=backup.god;simulating=false;}return results;}
-if(new URLSearchParams(location.search).has('test'))window.ABTest={openCrates,showReward,revealReward,closeReward,rewardState:()=>rewardState,claimQuest,claimRank,claimAchievement,claimExpedition,openMeta,showHub,showUIPage,syncBattleUI,rewardReady,adaptiveTick,adaptiveRate,adaptiveFactor,setAdapt,lateBoost,runSimulations,chooseDifficulty,state:()=>({save,meta,st,E,WRS,SOL}),spawnEnemy,update,damage,reset,commanderOrder,openCrate,metaUpgrade,openCommand,draw,wallMax,hitWall,metaReward,enemyAbility,unitName};
+if(new URLSearchParams(location.search).has('test'))window.ABTest={setQuickOpen,quickMenuState:()=>({open:quickOpen,hidden:quickDock.hidden,listHidden:quickNav.hidden}),openCrates,showReward,revealReward,closeReward,rewardState:()=>rewardState,claimQuest,claimRank,claimAchievement,claimExpedition,openMeta,showHub,showUIPage,syncBattleUI,rewardReady,adaptiveTick,adaptiveRate,adaptiveFactor,setAdapt,lateBoost,runSimulations,chooseDifficulty,state:()=>({save,meta,st,E,WRS,SOL}),spawnEnemy,update,damage,reset,commanderOrder,openCrate,metaUpgrade,openCommand,draw,wallMax,hitWall,metaReward,enemyAbility,unitName};
 
 reset(false);initBattleUI();syncBattleUI(true);
 try{if(save.ts&&save.cps>0){const away=(Date.now()-save.ts)/1000;if(away>120){const g=Math.floor(Math.min(away,28800)*save.cps*0.4);if(g>0){save.coins+=g;welcome={t:4,g};}}}}catch(e){}
