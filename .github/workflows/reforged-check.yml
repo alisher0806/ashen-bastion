@@ -1,0 +1,24 @@
+name: Reforged verification
+on:
+  push:
+    branches: [release/reforged-4]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: |
+          node - <<'JS'
+          const fs=require('fs');
+          const html=fs.readFileSync('index.html','utf8');
+          for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new Function(m[1]);
+          console.log('Syntax OK');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reforged-source
+          path: index.html
+          retention-days: 7
