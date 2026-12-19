@@ -3,22 +3,56 @@ on:
   push:
     branches: [release/reforged-4]
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: reforged-release-verification
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: release/reforged-4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build standalone HTML
+        run: python tools/reforged/build.py index.html index.html
       - name: Validate JavaScript syntax
         run: |
           node - <<'JS'
           const fs=require('fs');
           const html=fs.readFileSync('index.html','utf8');
+          if(!html.includes('const R4_VERSION=4;')) throw Error('Reforged missing');
           for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new Function(m[1]);
           console.log('Syntax OK');
           JS
+      - name: Install browser test dependency
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Browser tests and progression simulations
+        run: python tools/reforged/test.py
+      - name: Commit verified standalone build to feature branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html test-results/results.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'build: verified Ashen Bastion 4.0 standalone release'
+            git push origin HEAD:release/reforged-4
+          fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: reforged-source
-          path: index.html
-          retention-days: 7
+          name: reforged-4-build-and-tests
+          path: |
+            index.html
+            tools/reforged/
+            test-results/
+          retention-days: 14
