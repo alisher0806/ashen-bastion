@@ -37,7 +37,7 @@ jobs:
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
       - name: Verify seven screen sizes, interactions and save compatibility
-        run: python -u tools/hybrid/test.py
+        run: python -u tools/hybrid/verify.py
       - name: Commit verified build on feature branch
         run: |
           git config user.name 'github-actions[bot]'
