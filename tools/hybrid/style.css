@@ -27,3 +27,24 @@ html,body{width:100%;height:100%;min-width:0;margin:0;overflow:hidden;overscroll
 @media(max-width:350px){#hyHud{padding:6px 7px;gap:4px 5px;grid-template-columns:84px minmax(60px,1fr) 75px 44px}.hy-hud-item strong{font-size:14px}#hyArmy strong{font-size:13px}#hyCombatTools{padding:4px 6px;gap:3px}#hyCombatTools .hy-btn{font-size:10px;gap:3px}#hyCombatTools .hy-icon{width:17px;height:17px}#hyAbilities{gap:3px;padding:4px 6px}.hy-skill{min-height:61px}.hy-skill strong{font-size:10px}.hy-skill small{font-size:9px}#hyAbilityHint{font-size:8px}#hyNav{min-height:57px}#hyNav button{font-size:9px;min-height:48px}#hyUpgradeTitle{font-size:12px}.hy-upgrade{grid-template-columns:28px minmax(0,1fr) 77px;padding:8px;gap:4px 7px}.hy-upgrade-title{font-size:12px}.hy-upgrade .hy-icon{width:28px;height:28px}.hy-stats{font-size:10px}.hy-upgrade-heading{padding:3px 8px}#hyManual{grid-template-columns:80px 1fr 80px;padding:6px 9px;gap:6px;min-height:94px}#hyJoystick,#hyFire{width:76px;height:76px}.command .command-header{padding:8px 9px}.command h1{font-size:16px}.command-content{padding:10px}.command .entry{padding:9px}.command .entry h2{font-size:12px}.command .entry p{font-size:11px}}
 @media(orientation:landscape) and (max-height:550px) and (max-width:959px){#hyWorkspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:7px}#hyUpgradePanel{height:100%!important;min-height:0;border-left:1px solid #66543b}#hyHud{grid-template-columns:90px 100px 80px minmax(140px,1fr) 44px 44px 44px;min-height:57px;padding:5px 9px}#hyWave{grid-column:1;grid-row:1}#hyGold{grid-column:2;grid-row:1}#hyArmy{grid-column:3;grid-row:1}#hyHp{grid-column:4;grid-row:1}#hyHud #hySpeed{grid-column:5;grid-row:1}#hyHud #hyPause{grid-column:6;grid-row:1}#hySettings{grid-column:7;grid-row:1}#hyCombatTools{padding:2px 5px}#hyAbilities{padding:3px 5px}.hy-skill{min-height:48px}.hy-skill .hy-icon{display:none}#hyAbilityHint{display:none}#hyNav{min-height:49px;padding:2px 5px}#hyNav button{min-height:44px;flex-direction:row;gap:5px}#hyGrip{height:24px;min-height:24px}#hyManual{min-height:74px;padding:2px 10px;grid-template-columns:68px 1fr 68px}#hyJoystick,#hyFire{width:66px;height:66px}#hyManualHint{display:none}#hyField{min-height:55px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Release QA: collapsed drawer and intermediate viewport guards. */
+#hyUpgradePanel{overflow:hidden}
+#hyUpgradePanel[data-collapsed="true"] #hyUpgradeScroll{visibility:hidden;padding-top:0;padding-bottom:0;min-height:0}
+#hyUpgradePanel[data-collapsed="true"] #hyScrollTrack{display:none}
+.hy-level{white-space:normal;overflow-wrap:anywhere}
+#hyHpValue{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:960px) and (max-width:1150px){
+ #hyHud{grid-template-columns:90px 110px 72px minmax(130px,1fr) 48px 48px 48px;gap:10px}
+ .hy-brand{display:none}#hyWave{grid-column:1}#hyGold{grid-column:2}#hyArmy{grid-column:3}#hyHp{grid-column:4}#hyHud #hySpeed{grid-column:5}#hyHud #hyPause{grid-column:6}#hySettings{grid-column:7}
+ #hyWorkspace{grid-template-columns:minmax(0,1fr) 340px}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:700px){
+ #hyHud{grid-template-columns:62px 70px 60px minmax(80px,1fr) 44px 44px 44px;gap:4px}
+ #hyWorkspace{grid-template-columns:minmax(0,1fr) 240px}
+ #hyCombatTools .hy-btn{flex-direction:column;gap:0;font-size:9px}
+ #hyCombatTools .hy-icon{width:15px;height:15px}
+ #hyManual{grid-template-columns:60px 1fr 60px;padding:2px 5px;gap:4px}
+ #hyJoystick,#hyFire{width:56px;height:56px}
+ #hyManualLabel{font-size:10px}#hyManual #hyExitManual{font-size:9px;padding:2px 3px}
+}

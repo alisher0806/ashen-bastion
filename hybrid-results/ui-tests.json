@@ -1,0 +1,2797 @@
+{
+  "checks": [
+    {
+      "name": "320: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 75,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "КараГотов"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Бой"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Легион"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Таланты"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Наследие"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "320: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: snap 0 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: snap 1 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: snap 2 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: distinct snaps",
+      "pass": true,
+      "data": [
+        82,
+        137,
+        166
+      ]
+    },
+    {
+      "name": "320: touch scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: scrolling never buys",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "320: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "360: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: snap 0 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: snap 1 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: snap 2 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: distinct snaps",
+      "pass": true,
+      "data": [
+        82,
+        240,
+        380
+      ]
+    },
+    {
+      "name": "360: touch scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: scrolling never buys",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "360: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "390: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: snap 0 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: snap 1 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: snap 2 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: distinct snaps",
+      "pass": true,
+      "data": [
+        82,
+        253,
+        424
+      ]
+    },
+    {
+      "name": "390: touch scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: scrolling never buys",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "390: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "430: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: snap 0 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: snap 1 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: snap 2 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: distinct snaps",
+      "pass": true,
+      "data": [
+        82,
+        280,
+        512
+      ]
+    },
+    {
+      "name": "430: touch scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: scrolling never buys",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "430: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 100,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "КараГотов"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "768: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: snap 0 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: snap 1 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: snap 2 no overlap",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: distinct snaps",
+      "pass": true,
+      "data": [
+        82,
+        307,
+        592
+      ]
+    },
+    {
+      "name": "768: touch scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: scrolling never buys",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "768: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 52,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "КараГотов"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Бой"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Легион"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Таланты"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Наследие"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "1366: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: independent wheel scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1366: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: no page overflow",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyHud within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyCombatTools within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyField within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyAbilities within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyUpgradePanel within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: hyNav within screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: primary hit areas >=44px",
+      "pass": true,
+      "data": [
+        {
+          "w": 52,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "КараГотов"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Бой"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Легион"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Таланты"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Наследие"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "name": "1920: 16 upgrade cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: independent wheel scrolling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: legion screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: talents screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: heritage screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "1920: headquarters screen and nav accessible",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase 1 exact price/levels",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase 1 stable DOM/scroll",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase 10 exact price/levels",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase 10 stable DOM/scroll",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase MAX exact price/levels",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Purchase MAX stable DOM/scroll",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Hold purchase repeats",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Hold stops on release",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Swipe starting on purchase does not buy",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Locked upgrades visible with disabled purchase",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Lock reason provided",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Capacity gate respected",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Recruit has two choices",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Recruit updates real class",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Talent popup appears",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Talent popup closes",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Pending talent badge",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Talent can reopen and apply",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route control",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route sortie",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route floors",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route skills",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route priority",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route legions",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route relics",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route presets",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route cards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route skillcards",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route specializations",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route research",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route legacy",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route legacyShop",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route crates",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route events",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route scout",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route event",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route rush",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route daily",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route siege",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route expeditions",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route achievements",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route quests",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route ranks",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route records",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route bestiary",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route report",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route adapt",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route guide",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Feature route shop",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Garrison control",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Manual replaces mobile panel",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Return to upgrades",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Restore manual controls",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Return to auto",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Sortie control",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Joystick moves warrior",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Sword held input",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Sword release",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Hold ability description",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "English settings",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Chest overlay",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Chest reveal",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Reward restores screen",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Admin password",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Admin repeated actions",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Save-load progression",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "UI preferences separate",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Identical seeded 20-second battle to Reforged",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Stress scene finite",
+      "pass": true,
+      "data": {
+        "entities": 180,
+        "frames": 90,
+        "median_ms": 2.3999999999068677,
+        "p95_ms": 18.099999999976717,
+        "finite": true
+      }
+    },
+    {
+      "name": "No JavaScript exceptions",
+      "pass": true,
+      "data": []
+    }
+  ],
+  "errors": [],
+  "screens": [
+    "battle_320x568.png",
+    "battle_360x800.png",
+    "battle_390x844.png",
+    "battle_430x932.png",
+    "battle_768x1024.png",
+    "battle_1366x768.png",
+    "battle_1920x1080.png",
+    "manual_sortie_mobile.png",
+    "reward_mobile.png"
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 105,
+          "top": 0,
+          "right": 320,
+          "bottom": 105,
+          "left": 0
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 0,
+          "y": 105,
+          "width": 320,
+          "height": 53,
+          "top": 105,
+          "right": 320,
+          "bottom": 158,
+          "left": 0
+        },
+        {
+          "id": "hyField",
+          "x": 0,
+          "y": 158,
+          "width": 320,
+          "height": 184.03125,
+          "top": 158,
+          "right": 320,
+          "bottom": 342.03125,
+          "left": 0
+        },
+        {
+          "id": "hyAbilities",
+          "x": 0,
+          "y": 342.03125,
+          "width": 320,
+          "height": 71.78125,
+          "top": 342.03125,
+          "right": 320,
+          "bottom": 413.8125,
+          "left": 0
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 0,
+          "y": 429,
+          "width": 320,
+          "height": 82,
+          "top": 429,
+          "right": 320,
+          "bottom": 511,
+          "left": 0
+        },
+        {
+          "id": "hyNav",
+          "x": 0,
+          "y": 511,
+          "width": 320,
+          "height": 57,
+          "top": 511,
+          "right": 320,
+          "bottom": 568,
+          "left": 0
+        }
+      ],
+      "buttons": [
+        {
+          "w": 75,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 75,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "КараГотов"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 75,
+          "h": 63,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Бой"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Легион"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Таланты"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Наследие"
+        },
+        {
+          "w": 59,
+          "h": 48,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 110,
+          "top": 0,
+          "right": 360,
+          "bottom": 110,
+          "left": 0
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 0,
+          "y": 110,
+          "width": 360,
+          "height": 55,
+          "top": 110,
+          "right": 360,
+          "bottom": 165,
+          "left": 0
+        },
+        {
+          "id": "hyField",
+          "x": 0,
+          "y": 165,
+          "width": 360,
+          "height": 240.40625,
+          "top": 165,
+          "right": 360,
+          "bottom": 405.40625,
+          "left": 0
+        },
+        {
+          "id": "hyAbilities",
+          "x": 0,
+          "y": 405.40625,
+          "width": 360,
+          "height": 77,
+          "top": 405.40625,
+          "right": 360,
+          "bottom": 482.40625,
+          "left": 0
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 0,
+          "y": 499,
+          "width": 360,
+          "height": 240,
+          "top": 499,
+          "right": 360,
+          "bottom": 739,
+          "left": 0
+        },
+        {
+          "id": "hyNav",
+          "x": 0,
+          "y": 739,
+          "width": 360,
+          "height": 61,
+          "top": 739,
+          "right": 360,
+          "bottom": 800,
+          "left": 0
+        }
+      ],
+      "buttons": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 83,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 82,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 67,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 110,
+          "top": 0,
+          "right": 390,
+          "bottom": 110,
+          "left": 0
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 0,
+          "y": 110,
+          "width": 390,
+          "height": 55,
+          "top": 110,
+          "right": 390,
+          "bottom": 165,
+          "left": 0
+        },
+        {
+          "id": "hyField",
+          "x": 0,
+          "y": 165,
+          "width": 390,
+          "height": 271.21875,
+          "top": 165,
+          "right": 390,
+          "bottom": 436.21875,
+          "left": 0
+        },
+        {
+          "id": "hyAbilities",
+          "x": 0,
+          "y": 436.21875,
+          "width": 390,
+          "height": 77,
+          "top": 436.21875,
+          "right": 390,
+          "bottom": 513.21875,
+          "left": 0
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 0,
+          "y": 529.8125,
+          "width": 390,
+          "height": 253.1875,
+          "top": 529.8125,
+          "right": 390,
+          "bottom": 783,
+          "left": 0
+        },
+        {
+          "id": "hyNav",
+          "x": 0,
+          "y": 783,
+          "width": 390,
+          "height": 61,
+          "top": 783,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        }
+      ],
+      "buttons": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 91,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 90,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 73,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 0,
+          "y": 0,
+          "width": 430,
+          "height": 110,
+          "top": 0,
+          "right": 430,
+          "bottom": 110,
+          "left": 0
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 0,
+          "y": 110,
+          "width": 430,
+          "height": 55,
+          "top": 110,
+          "right": 430,
+          "bottom": 165,
+          "left": 0
+        },
+        {
+          "id": "hyField",
+          "x": 0,
+          "y": 165,
+          "width": 430,
+          "height": 332.8125,
+          "top": 165,
+          "right": 430,
+          "bottom": 497.8125,
+          "left": 0
+        },
+        {
+          "id": "hyAbilities",
+          "x": 0,
+          "y": 497.8125,
+          "width": 430,
+          "height": 77,
+          "top": 497.8125,
+          "right": 430,
+          "bottom": 574.8125,
+          "left": 0
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 0,
+          "y": 591.40625,
+          "width": 430,
+          "height": 279.59375,
+          "top": 591.40625,
+          "right": 430,
+          "bottom": 871,
+          "left": 0
+        },
+        {
+          "id": "hyNav",
+          "x": 0,
+          "y": 871,
+          "width": 430,
+          "height": 61,
+          "top": 871,
+          "right": 430,
+          "bottom": 932,
+          "left": 0
+        }
+      ],
+      "buttons": [
+        {
+          "w": 90,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 101,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "КараГотов"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 100,
+          "h": 66,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 81,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 0,
+          "y": 0,
+          "width": 768,
+          "height": 114,
+          "top": 0,
+          "right": 768,
+          "bottom": 114,
+          "left": 0
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 0,
+          "y": 114,
+          "width": 768,
+          "height": 57,
+          "top": 114,
+          "right": 768,
+          "bottom": 171,
+          "left": 0
+        },
+        {
+          "id": "hyField",
+          "x": 0,
+          "y": 171,
+          "width": 768,
+          "height": 385.21875,
+          "top": 171,
+          "right": 768,
+          "bottom": 556.21875,
+          "left": 0
+        },
+        {
+          "id": "hyAbilities",
+          "x": 0,
+          "y": 556.21875,
+          "width": 768,
+          "height": 83,
+          "top": 556.21875,
+          "right": 768,
+          "bottom": 639.21875,
+          "left": 0
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 0,
+          "y": 655.8125,
+          "width": 768,
+          "height": 307.1875,
+          "top": 655.8125,
+          "right": 768,
+          "bottom": 963,
+          "left": 0
+        },
+        {
+          "id": "hyNav",
+          "x": 0,
+          "y": 963,
+          "width": 768,
+          "height": 61,
+          "top": 963,
+          "right": 768,
+          "bottom": 1024,
+          "left": 0
+        }
+      ],
+      "buttons": [
+        {
+          "w": 100,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 180,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "КараГотов"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 179,
+          "h": 72,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Бой"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Легион"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Таланты"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Наследие"
+        },
+        {
+          "w": 149,
+          "h": 52,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 16,
+          "y": 12,
+          "width": 1334,
+          "height": 82,
+          "top": 12,
+          "right": 1350,
+          "bottom": 94,
+          "left": 16
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 17,
+          "y": 107,
+          "width": 940,
+          "height": 59,
+          "top": 107,
+          "right": 957,
+          "bottom": 166,
+          "left": 17
+        },
+        {
+          "id": "hyField",
+          "x": 17,
+          "y": 166,
+          "width": 940,
+          "height": 414,
+          "top": 166,
+          "right": 957,
+          "bottom": 580,
+          "left": 17
+        },
+        {
+          "id": "hyAbilities",
+          "x": 17,
+          "y": 580,
+          "width": 940,
+          "height": 93,
+          "top": 580,
+          "right": 957,
+          "bottom": 673,
+          "left": 17
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 970,
+          "y": 106,
+          "width": 380,
+          "height": 590,
+          "top": 106,
+          "right": 1350,
+          "bottom": 696,
+          "left": 970
+        },
+        {
+          "id": "hyNav",
+          "x": 258,
+          "y": 704,
+          "width": 850,
+          "height": 64,
+          "top": 704,
+          "right": 1108,
+          "bottom": 768,
+          "left": 258
+        }
+      ],
+      "buttons": [
+        {
+          "w": 52,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "КараГотов"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 221,
+          "h": 77,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Бой"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Легион"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Таланты"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Наследие"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Штаб9"
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "boxes": [
+        {
+          "id": "hyHud",
+          "x": 30,
+          "y": 18,
+          "width": 1860,
+          "height": 82,
+          "top": 18,
+          "right": 1890,
+          "bottom": 100,
+          "left": 30
+        },
+        {
+          "id": "hyCombatTools",
+          "x": 31,
+          "y": 113,
+          "width": 1416,
+          "height": 59,
+          "top": 113,
+          "right": 1447,
+          "bottom": 172,
+          "left": 31
+        },
+        {
+          "id": "hyField",
+          "x": 31,
+          "y": 172,
+          "width": 1416,
+          "height": 720,
+          "top": 172,
+          "right": 1447,
+          "bottom": 892,
+          "left": 31
+        },
+        {
+          "id": "hyAbilities",
+          "x": 31,
+          "y": 892,
+          "width": 1416,
+          "height": 93,
+          "top": 892,
+          "right": 1447,
+          "bottom": 985,
+          "left": 31
+        },
+        {
+          "id": "hyUpgradePanel",
+          "x": 1460,
+          "y": 112,
+          "width": 430,
+          "height": 896,
+          "top": 112,
+          "right": 1890,
+          "bottom": 1008,
+          "left": 1460
+        },
+        {
+          "id": "hyNav",
+          "x": 535,
+          "y": 1016,
+          "width": 850,
+          "height": 64,
+          "top": 1016,
+          "right": 1385,
+          "bottom": 1080,
+          "left": 535
+        }
+      ],
+      "buttons": [
+        {
+          "w": 52,
+          "h": 44,
+          "text": "×1"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "▶"
+        },
+        {
+          "w": 48,
+          "h": 44,
+          "text": "⚙"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Боец"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Десант"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Обзор"
+        },
+        {
+          "w": 170,
+          "h": 44,
+          "text": "Тактика"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "Вылазка3 с"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "КараГотов"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "РемонтГотов"
+        },
+        {
+          "w": 340,
+          "h": 77,
+          "text": "ПриказГотов"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Бой"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Легион"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Таланты"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Наследие"
+        },
+        {
+          "w": 160,
+          "h": 55,
+          "text": "Штаб9"
+        }
+      ]
+    }
+  ],
+  "origin": "HTTP/real localStorage",
+  "browser": "143.0.7499.4",
+  "features": [
+    {
+      "id": "control",
+      "group": "legion"
+    },
+    {
+      "id": "sortie",
+      "group": "legion"
+    },
+    {
+      "id": "floors",
+      "group": "legion"
+    },
+    {
+      "id": "skills",
+      "group": "legion"
+    },
+    {
+      "id": "priority",
+      "group": "legion"
+    },
+    {
+      "id": "legions",
+      "group": "legion"
+    },
+    {
+      "id": "relics",
+      "group": "legion"
+    },
+    {
+      "id": "presets",
+      "group": "legion"
+    },
+    {
+      "id": "cards",
+      "group": "heritage"
+    },
+    {
+      "id": "skillcards",
+      "group": "heritage"
+    },
+    {
+      "id": "specializations",
+      "group": "heritage"
+    },
+    {
+      "id": "research",
+      "group": "heritage"
+    },
+    {
+      "id": "legacy",
+      "group": "heritage"
+    },
+    {
+      "id": "legacyShop",
+      "group": "heritage"
+    },
+    {
+      "id": "crates",
+      "group": "heritage"
+    },
+    {
+      "id": "events",
+      "group": "headquarters"
+    },
+    {
+      "id": "scout",
+      "group": "headquarters"
+    },
+    {
+      "id": "event",
+      "group": "headquarters"
+    },
+    {
+      "id": "rush",
+      "group": "headquarters"
+    },
+    {
+      "id": "daily",
+      "group": "headquarters"
+    },
+    {
+      "id": "siege",
+      "group": "headquarters"
+    },
+    {
+      "id": "expeditions",
+      "group": "headquarters"
+    },
+    {
+      "id": "achievements",
+      "group": "headquarters"
+    },
+    {
+      "id": "quests",
+      "group": "headquarters"
+    },
+    {
+      "id": "ranks",
+      "group": "headquarters"
+    },
+    {
+      "id": "records",
+      "group": "headquarters"
+    },
+    {
+      "id": "bestiary",
+      "group": "headquarters"
+    },
+    {
+      "id": "report",
+      "group": "headquarters"
+    },
+    {
+      "id": "adapt",
+      "group": "headquarters"
+    },
+    {
+      "id": "guide",
+      "group": "headquarters"
+    },
+    {
+      "id": "shop",
+      "group": "legion"
+    }
+  ],
+  "performance": {
+    "entities": 180,
+    "frames": 90,
+    "median_ms": 2.3999999999068677,
+    "p95_ms": 18.099999999976717,
+    "finite": true
+  },
+  "status": "passed"
+}
