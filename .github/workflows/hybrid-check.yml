@@ -1,0 +1,38 @@
+name: Ashen Hybrid verification
+on:
+  push:
+    branches: [ui/ashen-hybrid]
+permissions:
+  contents: read
+concurrency:
+  group: ashen-hybrid-check
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble standalone HTML and verify game-logic integrity
+        run: |
+          cp index.html baseline.html
+          python tools/hybrid/build.py baseline.html index.html
+          node - <<'JS'
+          const fs=require('fs'),s=fs.readFileSync('index.html','utf8');
+          if(!s.includes('const HY_UI_KEY='))throw Error('Hybrid code missing');
+          for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(m[1]);
+          console.log('Hybrid syntax OK');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashen-hybrid-build
+          path: |
+            index.html
+            baseline.html
+            tools/hybrid/
+            hybrid-results/
+          retention-days: 14
