@@ -71,7 +71,7 @@ rep('window.ABTest={setSimulating:',"window.ABTest={Hybrid:{state:()=>hy,refs:()
 # UX-only manual sortie bounds and deterministic, low-amplitude camera feedback.
 rep('w.x=Math.max(WALLX+30,Math.min(SORTIE_FRONT,w.x));w.ly=Math.max(4,Math.min(LANEH-4,w.ly));',
     'w.x=manual?Math.max(18,Math.min(W-18,w.x)):Math.max(WALLX+30,Math.min(SORTIE_FRONT,w.x));w.ly=Math.max(4,Math.min(LANEH-4,w.ly));')
-rep('const amp=Math.min(1,Math.max(0,st.shake)*3)*1.6;\\n   const sx=Math.sin(t*55)*amp,sy=Math.sin(t*71)*amp*0.55;',
+rep('const amp=Math.min(1,Math.max(0,st.shake)*3)*1.6;\n   const sx=Math.sin(t*55)*amp,sy=Math.sin(t*71)*amp*0.55;',
     'const [sx,sy]=hyShakeOffset(t,st.shake);')
 protected=['DEF','difficulty','retryRelief','hpScale','dmgScale','unitDmg','rifleDmg','flameDmg','cannonDmg','wallMax','beamDps','wHP','wDmg','sortieCD','starMul','r4Power','r4Health','r4Bonus','r4UpgradePrice','update','damage','dot','ignite','onKill','killCheck','spawnEnemy','startWave','buildWave','waveDone','r4WaveQueue','enemyGold','rewardGold','buyUpgrade','hireUnit','pickCard','useSkill','skillCD','specialAttack','r4Director','r4Migrate','r4CompleteRebirth','persist','metaPersist','fmt','startSide','finishSide','claimExpedition','setReserve','loadPreset']
 checked={}
