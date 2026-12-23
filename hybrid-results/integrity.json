@@ -80,5 +80,5 @@
     "w.x=Math.max(WALLX+30,Math.min(SORTIE_FRONT,w.x));w.ly=Math.max(4,Math.min(LANEH",
     "const amp=Math.min(1,Math.max(0,st.shake)*3)*1.6;\n  const sx=Math.sin(t*55)*amp,"
   ],
-  "sha256": "8014bdf6cb2fc1eed7fae8486ecff6d5ff5aa1799286ecfa2f1f8d58bda0ca05"
+  "sha256": "60b5fbb667bdb9e950bf2587f5bb72910ee2d3f088a7fb305e0119f9a5cf56dd"
 }

@@ -1543,13 +1543,67 @@
       "data": null
     },
     {
+      "name": "Controlled sortie crosses front line and reaches both screen edges",
+      "pass": true,
+      "data": {
+        "beyond": true,
+        "right": 342,
+        "left": 18,
+        "edge": 342,
+        "auto": 243,
+        "front": 243,
+        "leftBound": 96
+      }
+    },
+    {
+      "name": "AI sorties keep original range",
+      "pass": true,
+      "data": {
+        "beyond": true,
+        "right": 342,
+        "left": 18,
+        "edge": 342,
+        "auto": 243,
+        "front": 243,
+        "leftBound": 96
+      }
+    },
+    {
+      "name": "Shake bounded, fully disabled, preference saved",
+      "pass": true,
+      "data": {
+        "max": 2.39966292074029,
+        "disabled": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "persisted": false
+      }
+    },
+    {
+      "name": "Shake option visible in settings",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Settings toggle works and persists",
+      "pass": true,
+      "data": null
+    },
+    {
       "name": "Stress scene finite",
       "pass": true,
       "data": {
         "entities": 180,
         "frames": 90,
-        "median_ms": 2.3000000000029104,
-        "p95_ms": 18.90000000000873,
+        "median_ms": 2.2999999999883585,
+        "p95_ms": 20.400000000023283,
         "finite": true
       }
     },
@@ -2789,8 +2843,8 @@
   "performance": {
     "entities": 180,
     "frames": 90,
-    "median_ms": 2.3000000000029104,
-    "p95_ms": 18.90000000000873,
+    "median_ms": 2.2999999999883585,
+    "p95_ms": 20.400000000023283,
     "finite": true
   },
   "status": "passed"
