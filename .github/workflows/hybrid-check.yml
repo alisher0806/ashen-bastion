@@ -1,0 +1,59 @@
+name: Ashen Hybrid verification
+on:
+  push:
+    branches: [ui/ashen-hybrid]
+permissions:
+  contents: write
+concurrency:
+  group: ashen-hybrid-check
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble standalone UI and verify game-logic integrity
+        run: |
+          git show d555714bd876a51669d7758c95c91b093b3d3681:index.html > baseline.html
+          python tools/hybrid/refine.py
+          python tools/hybrid/build.py baseline.html index.html
+          node - <<'JS'
+          const fs=require('fs'),s=fs.readFileSync('index.html','utf8');
+          if(!s.includes('const HY_UI_KEY='))throw Error('Hybrid code missing');
+          for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(m[1]);
+          console.log('Hybrid syntax OK');
+          JS
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Verify seven screen sizes, interactions and save compatibility
+        run: python -u tools/hybrid/verify.py
+      - name: Commit verified build on feature branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html tools/hybrid/runtime.js tools/hybrid/style.css hybrid-results/integrity.json hybrid-results/ui-tests.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'build: verified Ashen Hybrid 4.1 standalone UI'
+            git push origin HEAD:ui/ashen-hybrid
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashen-hybrid-build
+          path: |
+            index.html
+            baseline.html
+            tools/hybrid/
+            hybrid-results/
+          retention-days: 14
