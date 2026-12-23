@@ -1,0 +1,13 @@
+{
+  "version": "4.2-visual-roster",
+  "visual_roles_small": 8,
+  "visual_roles_medium": 5,
+  "mini_boss_per_faction": 1,
+  "boss_variants_per_faction": 3,
+  "factions": 4,
+  "registered_sprite_frames": 128,
+  "baseline_sha256": "a21b0de2ca41bc71ce42afe426507f42a31bc6a516a4d0e0d9699a97e166939c",
+  "build_sha256": "c28831c0a75c75ec0e71a2c7862ff032d56f8d1eb7ffa80e29b175f8833cffea",
+  "enemy_balance_changed": false,
+  "save_schema_changed": false
+}

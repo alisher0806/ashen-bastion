@@ -1283,7 +1283,7 @@ function drawEnemy(e,alpha=1,ghost=false){
     return;
   }
   const walking=e.st==='walk'||e.st==='wait',phase=t*(d.air?8:e.st==='climb'?7:5)+e.ph*4;
-  const fr=1+Math.floor(phase)%2,name=d.img+e.fac+(e.fac===2&&['cr','mt','ws','bt'].includes(d.img)?'v'+Math.floor(e.ph*100)%4:'')+'_'+fr,im=IMG[name];
+  const fr=1+Math.floor(phase)%2,legacyName=d.img+e.fac+(e.fac===2&&['cr','mt','ws','bt'].includes(d.img)?'v'+Math.floor(e.ph*100)%4:'')+'_'+fr,name=ab42SpriteName(e,fr,legacyName),im=IMG[name];
   if(!im||!im.width)return;
   const arrival=ghost?1:smooth(e.t/(e.count?0.26:0.19));
   alpha*=arrival;
@@ -2101,7 +2101,7 @@ function hyWorldPointer(e){if(commandPage||rewardState||hy.modal||hy.paused||st.
 function hyFrameState(){const value=hy.paused?'pause':st.over?'over':'';if(hyEl.fieldState.dataset.state===value)return;hyEl.fieldState.dataset.state=value;hyEl.fieldState.replaceChildren();hyEl.fieldState.hidden=!value;if(value){const box=node('div','hy-state-panel');box.append(node('h2','',hyT(value==='pause'?'Battle paused':'Bastion fallen')),node('p','',hyT(value==='pause'?'Upgrades and menus are still available.':'Your gold and upgrades are preserved.')),hyButton(value==='pause'?'Resume':save.side?'Return to campaign':'Retry wave',()=>{if(value==='pause')hyPause();else{if(save.side)finishSide(false);else{save.run.corr=Math.round(save.run.corr*.6);reset(true);}hySync(true);}},'i_sword'));hyEl.fieldState.append(box);}}
 function hySync(force=false){if(!hy.ready)return;const now=performance.now();if(!force&&now-hy.lastTick<130)return;hy.lastTick=now;
  hyText(hyEl.hyGold,fmt(save.coins));hyEl.hyGold.title=String(Math.floor(save.coins));hyText(hyEl.hyWave,(idxNow()+1)+(save.side?' / '+(save.side.kind==='rush'?'RUSH':'DAILY'):''));hyText(hyEl.hyArmy,SOL.length+'/'+capacity());hyEl.hyArmy.title=hyT('Garrison')+' '+garrisonN()+'/'+capacity()+'; '+hyT('Sortie')+' '+WRS.length+'/'+sortieLimit();hyText(hyEl.hpValue,fmt(Math.max(0,st.wall))+' / '+fmt(wallMax())+(st.shield>0?' +'+fmt(st.shield):''));hyEl.hpBar.value=Math.max(0,Math.min(1,st.wall/wallMax()));hyEl.hpBar.classList.toggle('danger',st.wall/wallMax()<.35);hyText(hyEl.speed,'×'+adm.speed);hyText(hyEl.pause,hy.paused?'▶':'Ⅱ');hyEl.pause.setAttribute('aria-label',hyT(hy.paused?'Resume':'Pause'));hyEl.pause.setAttribute('aria-pressed',String(hy.paused));
- const waveKey=idxNow()+':'+(st.waveStart??'wait')+':'+(save.side?.round||0);if(hy.waveKey!==waveKey){hy.waveKey=waveKey;hy.waveTotal=Math.max(1,buildWave().flat().length);hy.waveProgress=0;}const remaining=st.queue.reduce((n,p)=>n+p.length,0)+E.filter(e=>!e.dead&&e.hp>0).reduce((n,e)=>n+(e.count||1),0);if(['spawn','clear'].includes(st.ws))hy.waveProgress=Math.max(hy.waveProgress,Math.min(1,1-remaining/hy.waveTotal));hyEl.waveProgress.value=hy.waveProgress;hyEl.waveProgress.title=Math.round(hy.waveProgress*100)+'%';hyText(hyEl.region,locName(st.loc));const boss=E.find(e=>ET[e.type].boss&&!e.dead);hyEl.boss.hidden=!boss;if(boss){hyText(hyEl.bossName,(ENEMY_INFO[boss.type]?.n||'BOSS')+' · '+fmt(boss.hp)+' / '+fmt(boss.max));hyEl.bossHp.value=Math.max(0,boss.hp/boss.max);}
+ const waveKey=idxNow()+':'+(st.waveStart??'wait')+':'+(save.side?.round||0);if(hy.waveKey!==waveKey){hy.waveKey=waveKey;hy.waveTotal=Math.max(1,buildWave().flat().length);hy.waveProgress=0;}const remaining=st.queue.reduce((n,p)=>n+p.length,0)+E.filter(e=>!e.dead&&e.hp>0).reduce((n,e)=>n+(e.count||1),0);if(['spawn','clear'].includes(st.ws))hy.waveProgress=Math.max(hy.waveProgress,Math.min(1,1-remaining/hy.waveTotal));hyEl.waveProgress.value=hy.waveProgress;hyEl.waveProgress.title=Math.round(hy.waveProgress*100)+'%';hyText(hyEl.region,locName(st.loc));const boss=E.find(e=>ET[e.type].boss&&!e.dead);hyEl.boss.hidden=!boss;if(boss){hyText(hyEl.bossName,ab42BossLabel(boss)+' · '+fmt(boss.hp)+' / '+fmt(boss.max));hyEl.bossHp.value=Math.max(0,boss.hp/boss.max);}
  hySyncSkills();hyMarkNav();hyUpdateUpgrades();hyFrameState();hyUpdateBounds();if(st.ws==='cards'&&st.cards){if(hy.cardRef!==st.cards){hy.dismissedCards=null;hy.cardRef=st.cards;}hyShowChoices();const timer=document.getElementById('hyChoiceTimer');if(timer)hyText(timer,save.auto&&!save.hirePending?hyT('Auto choice in')+' '+Math.max(0,Math.ceil(st.cardT))+' '+hyT('sec'):hyT('Select one card'));}else if(hy.modal?.type==='choices')hyCloseModal();
  if(commandPage==='meta'&&metaPage==='expeditions'&&meta.expedition){const ready=Date.now()>=meta.expedition.end;if(ready&&!hy.expeditionReady){hy.expeditionReady=true;renderCommand(command.querySelector('.command-content')?.scrollTop||0);}if(!ready)hy.expeditionReady=false;}}
 
@@ -2138,6 +2138,151 @@ function hyShowHint(id,text){if(hy.preferences.hints[id]||!hy.ready)return;docum
 function hyRelabel(){const y=hyEl.list.scrollTop,snap=hy.snap;hyCloseModal();hyClearInputs();hyEl.field.removeChild(cv);document.getElementById('hyShell').replaceChildren();hy.rows.clear();hy.ready=false;hyBuildShell();hy.snap=snap;hySizePanel();hyEl.list.scrollTop=y;hy.lastStats='';if(commandPage)renderCommand();hySync(true);}
 function hyKeyboard(e){if(rewardState)return;if(hy.modal){if(e.key==='Escape'){e.preventDefault();hyCloseModal();return;}if(e.key==='Tab'){const b=[...hyEl.modal.querySelectorAll('button:not(:disabled),[tabindex="0"]')];if(!b.length)return;const first=b[0],last=b.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}return;}if(e.key==='Escape'){if(hy.menu){hy.menu=false;hyEl.tacticsMenu.hidden=true;hyEl.tactics.setAttribute('aria-expanded','false');}else if(commandPage)closeCommand();else if(st.manual)hyLeaveManual();return;}if(e.key===' '&&!controlledSortie()&&!commandPage&&!e.target.closest('button,input,select,textarea')){e.preventDefault();hyPause();}}
 document.addEventListener('keydown',hyKeyboard,true);
+
+// Ashen Bastion 4.2: original, self-contained procedural pixel sprites.
+// No Warhammer sprites, marks or data used. Gameplay, economics and save formats untouched.
+const AB42_FACTIONS=[
+  {name:'Пожирающий рой',dark:'#22182b',body:'#765380',light:'#b794bf',edge:'#d9a5d4',glow:'#d55094'},
+  {name:'Орки Ржавых орд',dark:'#252722',body:'#56713c',light:'#a1b25b',edge:'#cfaa6a',glow:'#f4a537'},
+  {name:'Пепельный культ',dark:'#211d2d',body:'#773a4d',light:'#bb6578',edge:'#d1a78d',glow:'#b975e5'},
+  {name:'Династия Некростали',dark:'#142226',body:'#687878',light:'#c1ac85',edge:'#e5d0a2',glow:'#6fe6d4'}
+];
+const AB42_SMALL=['scout','raider','blade','gunner','fanatic','runner','sapper','warden'];
+const AB42_MEDIUM=['soldier','shield','brute','gunner','mage'];
+function ab42Category(e){
+ if(e.type==='titan')return 'titan';
+ if(e.type==='champion')return 'champion';
+ if(e.type==='horde')return 'brute';
+ if(ET[e.type]?.small)return AB42_SMALL[Math.floor((e.ph||0)*10007)%AB42_SMALL.length];
+ const byType={reaver:'soldier',bulwark:'shield',mortar:'gunner',jammer:'mage',brute:'brute',spitter:'gunner',worm:'brute',necromancer:'mage',guardian:'shield',phantom:'mage',siege:'brute'};
+ return byType[e.type]||'soldier';
+}
+function ab42SpriteName(e,frame,old){
+ if(e.under||ET[e.type]?.air)return old;
+ const cat=ab42Category(e),fac=Math.max(0,Math.min(3,e.fac|0));
+ const titanVariant=cat==='titan'?(e.overlord?2:(Math.floor((e.ph||0)*600)%2)):0;
+ const key='ab42_'+fac+'_'+cat+'_'+titanVariant+'_'+frame;
+ return IMG[key]?.width?key:old;
+}
+function ab42PixelCanvas(fac,kind,variation,frame){
+ const isBoss=kind==='titan'||kind==='champion';
+ const isSmall=AB42_SMALL.includes(kind),w=isBoss?(kind==='titan'?60:44):isSmall?27:34,
+ h=isBoss?(kind==='titan'?60:39):isSmall?23:29;
+ const raw=document.createElement('canvas');raw.width=48;raw.height=48;
+ const x=raw.getContext('2d',{alpha:true});x.imageSmoothingEnabled=false;
+ const c=AB42_FACTIONS[fac],D=c.dark,B=c.body,L=c.light,E=c.edge,G=c.glow;
+ const R=(a,b,ww,hh,col)=>{x.fillStyle=col;x.fillRect(a,b,ww,hh)};
+ const line=(a,b,xx,yy,col,th=2)=>{x.strokeStyle=col;x.lineWidth=th;x.lineCap='square';x.beginPath();x.moveTo(a,b);x.lineTo(xx,yy);x.stroke()};
+ const eye=(a,b)=>{R(a-1,b-1,5,4,D);R(a,b,3,2,G);R(a,b,1,1,'#f6f3ce')};
+ const limbStep=frame===1?3:-3;
+ const scale=isSmall?0.75:kind==='titan'?1.24:kind==='champion'?1.09:1;
+ x.translate(24,25);x.scale(scale,scale);x.translate(-24,-25);
+ const isHeavy=['brute','shield','warden','titan','champion'].includes(kind);
+ if(fac===3){ // Chrono-tomb skeletal automata; original rectangular skulls and split breastplate reactor.
+   if(kind==='titan'){
+     for(let side of [-1,1]){line(24+side*11,8,24+side*18,2,L,3);line(24+side*18,2,24+side*22,11,G,2);R(24+side*16,12,4,18,B)}
+     R(12,17,24,21,D);R(14,19,20,17,L);R(20,19,8,11,D);R(22,22,4,6,G);
+   }
+   // skeletal legs, mobile pelvis, exposed joints
+   line(21,32,18+limbStep*.34,39,B,4);line(18+limbStep*.34,39,15+limbStep,45,L,4);
+   line(28,32,32-limbStep*.34,39,B,4);line(32-limbStep*.34,39,33-limbStep,45,L,4);
+   R(13+limbStep,44,9,3,D);R(26-limbStep,44,9,3,D);
+   R(17,25,14,10,D);R(19,27,10,5,B);R(21,31,6,3,L);
+   // shoulder carapace and ribs: thin strips, bright signal piping
+   R(14,15,19,14,D);R(16,17,15,11,B);R(18,17,2,11,L);R(22,17,2,11,L);R(27,17,2,11,L);
+   R(20,18,8,8,D);R(22,20,4,4,G);R(23,21,2,2,'#d9fff4');
+   R(13,15,6,8,L);R(29,16,7,8,L);R(16,16,3,4,E);
+   // long mechanical arms, one is a diagnostic or harvesting weapon
+   line(14,20,9,30,B,4);line(9,30,4,32,L,3);
+   line(34,20,37,31,B,4);line(37,31,39,38,L,3);
+   if(kind==='gunner'||kind==='warden'||kind==='titan'){R(1,29,15,5,D);R(2,30,13,3,L);R(0,31,5,2,G);R(11,27,5,7,B)}
+   if(kind==='blade'||kind==='runner'||kind==='champion'){line(4,32,0,22,G,3);line(0,22,5,15,E,2)}
+   if(kind==='shield'){R(2,20,10,17,D);R(4,22,7,13,L);R(6,25,3,6,G)}
+   if(kind==='mage'){R(0,14,3,28,L);R(0,12,5,4,G);R(34,13,4,7,E)}
+   // head: very different from Necron skulls: long angular visored sensor mask
+   R(17,7,13,12,D);R(19,9,11,9,L);R(18,14,13,4,B);R(19,12,8,3,D);eye(19,13);R(28,11,2,4,G);
+   R(19,6,10,2,B);R(23,5,5,2,E);
+   if(kind==='titan'){R(8,5,4,29,L);R(36,5,4,29,L);R(9,8,2,18,G);R(37,8,2,18,G);R(18,1,13,4,E)}
+   if(kind==='champion'){line(14,5,9,0,E,3);line(31,5,36,0,E,3);R(19,1,10,4,B)}
+   if(kind==='sapper'){R(34,25,9,13,D);R(36,27,5,8,G)}
+ }else if(fac===1){ // Orcs: visibly green, broad-shouldered, industrial tools, blocky jaws
+   line(17,33,15+limbStep,43,D,6);line(31,33,33-limbStep,43,D,6);
+   R(9+limbStep,43,12,4,D);R(27-limbStep,43,11,4,D);
+   R(12,15,27,20,D);R(14,17,24,17,B);R(18,23,17,5,'#8b6038');
+   R(8,16,9,9,'#73513a');R(34,16,9,9,'#73513a');R(9,17,5,3,E);
+   line(12,24,6,34,B,7);line(38,24,43,34,B,7);
+   R(16,5,21,14,D);R(18,7,17,12,B);R(19,16,15,6,L);R(20,18,2,4,'#f5edb8');R(30,18,2,4,'#f5edb8');
+   eye(18,12);R(31,11,5,3,'#263c20');R(19,4,15,3,'#6d4934');
+   if(kind==='gunner'||kind==='sapper'){R(1,28,24,7,D);R(2,30,19,3,E);R(0,31,6,3,G);R(17,26,5,12,'#77513d')}
+   if(kind==='blade'||kind==='champion'||kind==='brute'){line(3,30,0,12,E,5);line(0,12,12,11,L,4)}
+   if(kind==='shield'||kind==='warden'){R(1,18,13,20,D);R(3,20,8,17,'#875a3a');R(5,23,4,12,E)}
+   if(kind==='titan'){R(4,8,12,25,'#715039');R(35,7,11,23,'#715039');R(4,9,6,15,E);R(38,9,6,13,E);R(19,3,14,5,'#b67b39')}
+   if(kind==='mage'){R(38,10,3,30,'#77502f');R(37,8,6,5,G)}
+ }else if(fac===2){ // Ashen cult: hood, chainmail and occult sash, not copied iconography
+   line(19,31,17+limbStep,44,D,5);line(30,31,32-limbStep,44,D,5);
+   R(15+limbStep,43,8,4,D);R(29-limbStep,43,8,4,D);
+   R(11,15,29,21,D);R(14,16,22,25,B);R(17,21,17,15,'#4a2b43');
+   R(12,17,8,8,L);R(32,17,8,9,L);
+   R(18,4,16,14,D);R(17,7,18,11,B);R(19,10,13,9,'#18151f');
+   eye(18,13);R(31,12,3,2,G);
+   line(12,23,7,34,B,6);line(37,23,40,34,B,6);
+   R(22,20,7,7,D);R(24,22,3,3,G);
+   if(kind==='blade'||kind==='champion'){line(3,36,2,17,E,3);line(2,17,12,11,G,2)}
+   if(kind==='gunner'||kind==='sapper'){R(0,29,19,7,D);R(1,31,16,3,E);R(8,27,7,8,B)}
+   if(kind==='shield'){R(1,20,13,17,D);R(3,22,8,12,B);R(6,25,2,6,G)}
+   if(kind==='mage'||kind==='titan'){R(39,8,3,34,E);R(37,6,7,6,G);R(7,12,4,20,L);R(7,14,2,11,G)}
+   if(kind==='titan'||kind==='champion'){line(15,4,8,0,E,3);line(35,4,42,0,E,3);R(14,2,22,4,D);R(18,2,14,2,L)}
+   if(kind==='brute'||kind==='warden'){R(7,19,9,15,D);R(37,20,9,14,D);R(10,20,5,8,E)}
+ }else{ // voracious swarm: chitin, fangs, variable appendages
+   const n=kind==='titan'?5:kind==='champion'?4:3;
+   for(let i=0;i<n;i++){const ix=12+i*7;line(ix,22,ix-8,6+i%2*5,B,4);line(ix-8,6+i%2*5,ix-13,2+i%2*4,E,3)}
+   line(18,30,13+limbStep,43,B,5);line(32,30,36-limbStep,43,B,5);
+   R(10+limbStep,43,12,3,D);R(30-limbStep,43,11,3,D);
+   R(10,18,30,17,D);R(14,19,24,13,B);R(24,17,12,13,L);
+   R(7,14,21,13,D);R(10,15,15,11,B);R(10,21,15,4,'#b05f91');
+   R(4,18,11,8,D);R(5,19,8,5,'#c890b6');R(7,25,2,3,E);R(11,25,2,3,E);
+   eye(8,19);
+   for(let side of [-1,1]){line(24+side*8,29,24+side*15,38,L,4);line(24+side*15,38,24+side*21,42,E,3)}
+   if(kind==='gunner'||kind==='sapper'){R(35,19,9,8,D);R(38,20,7,4,G)}
+   if(kind==='shield'){R(33,16,12,21,D);R(35,18,8,16,L)}
+   if(kind==='titan'){R(18,2,10,18,L);R(32,5,7,15,E);R(10,3,10,12,E);R(15,5,8,10,B)}
+   if(kind==='mage'){R(38,8,8,13,G);R(40,10,4,9,D)}
+ }
+ // rare accents and silhouettes, two-frame pixel animation (prebaked, not per-frame rasterization)
+ if(variation===1&&kind==='titan'){R(18,2,11,3,G);R(21,0,6,2,E)}
+ if(variation===2&&kind==='titan'){R(8,7,4,12,G);R(39,7,4,12,G)}
+ if(kind==='runner'||kind==='scout'){R(17,41,3,3,G)}
+ if(kind==='fanatic'){R(37,7,4,9,G)}
+ if(kind==='scout'){R(19,3,10,2,E);R(15,5,4,3,B)}
+ if(kind==='raider'){R(7,13,8,4,L);R(34,11,8,4,E);R(3,30,5,3,G)}
+ if(kind==='runner'){R(5,40,6,3,G);R(34,43,8,2,E)}
+ if(kind==='sapper'){R(33,24,12,13,D);R(36,27,6,7,G);R(39,28,3,3,'#fbe3a4')}
+ if(kind==='warden'){R(2,18,10,19,D);R(4,20,6,14,L);R(5,24,4,5,E)}
+ if(kind==='blade'){line(2,33,3,18,E,3);R(2,17,7,3,G)}
+ const out=document.createElement('canvas');out.width=w;out.height=h;
+ const ox=out.getContext('2d',{alpha:true});ox.imageSmoothingEnabled=false;ox.drawImage(raw,0,0,w,h);
+ return out;
+}
+function ab42InstallSprites(){
+ if(IMG.ab42_3_scout_0_1)return;
+ const roles=[...AB42_SMALL,...AB42_MEDIUM,'champion','titan'];
+ for(let fac=0;fac<4;fac++)for(const role of roles)for(let variation=0;variation<(role==='titan'?3:1);variation++)for(let frame=1;frame<=2;frame++){
+   IMG['ab42_'+fac+'_'+role+'_'+variation+'_'+frame]=ab42PixelCanvas(fac,role,variation,frame);
+ }
+}
+ab42InstallSprites();
+
+
+// Faction-specific commander labels; combat boss types remain untouched.
+function ab42BossLabel(e){
+ const data={
+ champion:[['Swarm Vanguard','Авангард Роя'],['Orc Warboss','Орк-воевода'],['Ashen Confessor','Исповедник Пепла'],['Steel Tomb Guardian','Страж Некростали']],
+ titan:[['Devourer Apex','Вершина Пожирателей'],['Orc Iron Tyrant','Орк — Железный Тиран'],['Rift Sovereign','Владыка Разлома'],['Necrosteel Monarch','Монарх Некростали']]
+ };
+ const pair=data[e.type]?.[Math.max(0,Math.min(3,e.fac|0))];
+ if(!pair)return ENEMY_INFO[e.type]?.n||'BOSS';
+ return pair[save.lang==='ru'?1:0];
+}
 
 // Run the real fixed-step engine on isolated synthetic loadouts; restore live state.
 function runSimulations(){const backup={save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome,god:adm.god};const results=[];simulating=true;try{for(const difficultyId of Object.keys(DIFF))for(const [stage,wave,level] of [[1,1,1],[4,5,24],[8,10,50]]){save=DEF();meta=freshMeta();save.difficulty=difficultyId;save.stage=stage;save.wave=wave;save.mute=true;save.lv.wall=level;save.lv.rifle=level;save.lv.beam=level;save.lv.squad=level;for(const k of ['flame','cannon','heavy','rocket','psyker','tech'])save.lv[k]=stage===1?0:Math.max(1,level-12);adm.god=false;reset(false);const initial=idxNow();let ticks=0;for(;ticks<60*90&&idxNow()===initial&&!st.over;ticks++)update(1/60);results.push({level,difficulty:difficultyId,wave:stage+'-'+wave,result:st.over?'loss':idxNow()>initial?'win':'timeout',seconds:Math.round(ticks/60),hp:Math.round(100*st.wall/wallMax()),coins:Math.round(save.coins),finite:Number.isFinite(st.wall)&&E.every(e=>Number.isFinite(e.hp))});}}finally{({save,meta,st,E,PR,LZ,parts,floats,WRS,merging,SOL,toast,welcome}=backup);adm.god=backup.god;simulating=false;}return results;}
