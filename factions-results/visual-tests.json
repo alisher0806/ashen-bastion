@@ -1,0 +1,251 @@
+{
+  "checks": [
+    {
+      "name": "Four distinct world factions",
+      "passed": true,
+      "details": {
+        "count": 128,
+        "small": 8,
+        "medium": 5,
+        "factions": [
+          "Пожирающий рой",
+          "Орки Ржавых орд",
+          "Пепельный культ",
+          "Династия Некростали"
+        ],
+        "bits": true,
+        "distinct": 4
+      }
+    },
+    {
+      "name": "128 prebaked sprites, eight minor and five elite roles",
+      "passed": true,
+      "details": {
+        "count": 128,
+        "small": 8,
+        "medium": 5,
+        "factions": [
+          "Пожирающий рой",
+          "Орки Ржавых орд",
+          "Пепельный культ",
+          "Династия Некростали"
+        ],
+        "bits": true,
+        "distinct": 4
+      }
+    },
+    {
+      "name": "Four bosses with extra visual variations",
+      "passed": true,
+      "details": {
+        "count": 128,
+        "small": 8,
+        "medium": 5,
+        "factions": [
+          "Пожирающий рой",
+          "Орки Ржавых орд",
+          "Пепельный культ",
+          "Династия Некростали"
+        ],
+        "bits": true,
+        "distinct": 4
+      }
+    },
+    {
+      "name": "All faction archetypes have renderable frames",
+      "passed": true,
+      "details": [
+        {
+          "role": "scout",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "raider",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "blade",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "gunner",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "fanatic",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "runner",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "sapper",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "warden",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "soldier",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "shield",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "brute",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "mage",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "champion",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "titan",
+          "registered": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "name": "Animated walking frames are distinct",
+      "passed": true,
+      "details": [
+        {
+          "role": "scout",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "raider",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "blade",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "gunner",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "fanatic",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "runner",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "sapper",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "warden",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "soldier",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "shield",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "brute",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "mage",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "champion",
+          "registered": true,
+          "animated": true
+        },
+        {
+          "role": "titan",
+          "registered": true,
+          "animated": true
+        }
+      ]
+    },
+    {
+      "name": "Twenty-eight simultaneous enemies from four factions render",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Battle render: swarm",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Battle render: orcs",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Battle render: cult",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Battle render: necrotech",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "No browser exceptions",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "Mobile visual screenshot",
+      "passed": true,
+      "details": null
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "factions-results/swarm_battle.png",
+    "factions-results/orcs_battle.png",
+    "factions-results/cult_battle.png",
+    "factions-results/necrotech_battle.png",
+    "factions-results/necrotech_mobile.png"
+  ],
+  "status": "passed"
+}

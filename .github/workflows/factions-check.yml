@@ -1,0 +1,64 @@
+name: Factions of Ruin visual integration
+on:
+  push:
+    branches: [feature/factions-of-ruin-42]
+permissions:
+  contents: write
+concurrency:
+  group: factions-42
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile original procedural sprites into standalone game
+        run: |
+          git show d555714bd876a51669d7758c95c91b093b3d3681:index.html > baseline.html
+          python tools/factions/apply.py
+          node - <<'JS'
+          const fs=require('fs'),s=fs.readFileSync('index.html','utf8');
+          if(!s.includes('function ab42InstallSprites()'))throw Error('Faction sprite installer missing');
+          if(!s.includes('function ab42BossLabel('))throw Error('Boss identities missing');
+          for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Function(m[1]);
+          console.log('Visual integration syntax OK');
+          JS
+      - name: Install test browser driver
+        run: |
+          python -m pip install playwright==1.57.0
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -z "$CHROME" ]; then
+            python -m playwright install chromium
+          else
+            echo "BROWSER_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          fi
+      - name: Run full Hybrid regression suite
+        run: python -u tools/hybrid/verify.py
+      - name: Verify four distinct factions and special enemies
+        run: python -u tools/factions/test.py
+      - name: Commit verified release HTML
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html factions-results/integrity.json factions-results/visual-tests.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'build: verified Factions of Ruin visual roster'
+            git push origin HEAD:feature/factions-of-ruin-42
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: factions-of-ruin-42
+          path: |
+            index.html
+            factions-results/
+          retention-days: 14
