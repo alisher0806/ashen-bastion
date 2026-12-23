@@ -1278,6 +1278,46 @@
       "data": null
     },
     {
+      "name": "Choice dialog uses dedicated styling",
+      "pass": true,
+      "data": null
+    },
+    {
+      "name": "Three compact talent choices fit mobile width",
+      "pass": true,
+      "data": {
+        "width": 390,
+        "items": [
+          {
+            "x": 25,
+            "right": 365,
+            "height": 78,
+            "icon": 38,
+            "text": 98
+          },
+          {
+            "x": 25,
+            "right": 365,
+            "height": 78,
+            "icon": 38,
+            "text": 98
+          },
+          {
+            "x": 25,
+            "right": 365,
+            "height": 78,
+            "icon": 38,
+            "text": 98
+          }
+        ]
+      }
+    },
+    {
+      "name": "Talent sprites and text share aligned columns",
+      "pass": true,
+      "data": null
+    },
+    {
       "name": "Talent popup closes",
       "pass": true,
       "data": null
@@ -1602,8 +1642,8 @@
       "data": {
         "entities": 180,
         "frames": 90,
-        "median_ms": 2.2999999999883585,
-        "p95_ms": 20.400000000023283,
+        "median_ms": 1.7000000000116415,
+        "p95_ms": 14.400000000008731,
         "finite": true
       }
     },
@@ -2713,7 +2753,7 @@
     }
   ],
   "origin": "HTTP/real localStorage",
-  "browser": "143.0.7499.4",
+  "browser": "158.0.8127.88",
   "features": [
     {
       "id": "control",
@@ -2843,8 +2883,8 @@
   "performance": {
     "entities": 180,
     "frames": 90,
-    "median_ms": 2.2999999999883585,
-    "p95_ms": 20.400000000023283,
+    "median_ms": 1.7000000000116415,
+    "p95_ms": 14.400000000008731,
     "finite": true
   },
   "status": "passed"
