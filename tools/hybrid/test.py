@@ -74,6 +74,30 @@ with sync_playwright() as pw:
   cb=b.new_context();base=cb.new_page();load(base,True)
   compare="""()=>{ABTest.setSimulating(true);let s=ABTest.newSave(),m=ABTest.newMeta();s.mute=true;s.auto=true;s.stage=4;s.wave=4;s.lv.wall=18;s.lv.rifle=16;s.lv.squad=11;s.lv.beam=10;s.lv.flame=8;s.lv.cannon=8;ABTest.replaceState(s,m);let seed=123456;const old=Math.random;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};try{for(let i=0;i<1200;i++)ABTest.update(1/60);const {save,st,E,WRS}=ABTest.state();return JSON.stringify({lv:save.lv,coins:save.coins,wave:save.wave,stage:save.stage,wall:st.wall,ws:st.ws,over:st.over,E:E.map(e=>[e.type,e.x,e.hp,e.st]),WRS:WRS.map(w=>[w.x,w.hp,w.life]),career:save.career})}finally{Math.random=old;ABTest.setSimulating(false)}}"""
   ck(base.evaluate(compare)==p.evaluate(compare),'Identical seeded 20-second battle to Reforged');cb.close()
+  # Focused regression: the controlled sortie is not restricted to the AI front line.
+  fresh(p)
+  movement=p.evaluate("""()=>{save.mute=true;hy.paused=false;st.ws='spawn';st.queue=[];st.spawnT=100;
+    st.cd[0]=0;useSkill(0);r4Sorties(2);const w=WRS.find(x=>!x.drop&&!x.evac);
+    if(!w)return {error:'No sortie spawned'};w.life=200;w.hp=Math.max(w.hp,100);
+    st.manual=w.key;st.showUpgrades=false;w.sw=0;w.atk=100;w.x=SORTIE_FRONT-10;
+    st.joy={active:true,dx:40,dy:0};for(let i=0;i<160;i++)r4Sorties(1/60);
+    const beyond=w.x>SORTIE_FRONT+5;
+    for(let i=0;i<250;i++)r4Sorties(1/60);
+    const right=w.x,edge=W-18;st.joy.dx=-40;
+    for(let i=0;i<700;i++)r4Sorties(1/60);
+    const left=w.x;
+    st.manual=null;st.joy=null;w.x=W+30;r4Sorties(1/60);
+    return {beyond,right,left,edge,auto:w.x,front:SORTIE_FRONT,leftBound:WALLX+30};
+  }""")
+  ck('error' not in movement and movement['beyond'] and abs(movement['right']-movement['edge'])<1.1 and abs(movement['left']-18)<1.1,'Controlled sortie crosses front line and reaches both screen edges',movement)
+  ck(movement['auto']<=movement['front']+0.01 and movement['auto']>=movement['leftBound']-0.01,'AI sorties keep original range',movement)
+  shake=p.evaluate("""()=>{hy.preferences.shake=true;const samples=[...Array(500)].map((_,i)=>hyShakeOffset(i/60,.5));const max=Math.max(...samples.flat().map(Math.abs));hy.preferences.shake=false;hyPref();return {max,disabled:[hyShakeOffset(.1,.5),hyShakeOffset(.5,.9)],persisted:JSON.parse(localStorage.getItem(HY_UI_KEY)).shake}}""")
+  ck(shake['max']<=2.401 and shake['max']>.25 and all(v==[0,0] for v in shake['disabled']) and shake['persisted'] is False,'Shake bounded, fully disabled, preference saved',shake)
+  p.locator('#hySettings').click()
+  ck(p.locator('#hyModal .hy-settings-row').filter(has_text='Тряска камеры').count()==1,'Shake option visible in settings')
+  p.locator('#hyModal .hy-settings-row').filter(has_text='Тряска камеры').locator('button').click()
+  ck(p.evaluate('hy.preferences.shake===true && JSON.parse(localStorage.getItem(HY_UI_KEY)).shake===true'),'Settings toggle works and persists')
+  p.locator('#hyModal .hy-modal-head button').click()
   perf=p.evaluate("""()=>{hy.paused=true;let s=ABTest.newSave(),m=ABTest.newMeta();s.mute=true;s.stage=14;s.wave=9;for(const k in s.lv)s.lv[k]=50;ABTest.replaceState(s,m);st.ws='spawn';st.spawnT=1000;st.queue=[];for(let i=0;i<180;i++){let e=ABTest.spawnTest(i%11===0?'brute':'crawler',i%4);e.x=80+i%15*18;e.ly=i%50;e.visibleAge=1;e.hp*=30;e.max=e.hp}const times=[];for(let i=0;i<90;i++){const t=performance.now();update(1/60);hySync(true);draw();times.push(performance.now()-t)}times.sort((a,b)=>a-b);return {entities:180,frames:90,median_ms:times[45],p95_ms:times[85],finite:Number.isFinite(st.wall)&&E.every(e=>Number.isFinite(e.hp))}}""");R['performance']=perf;ck(perf['finite'],'Stress scene finite',perf);c.close();ck(not R['errors'],'No JavaScript exceptions',R['errors']);R['status']='passed'
  except Exception as e:R['status']='failed';R['failure']=str(e);R['traceback']=traceback.format_exc();raise
  finally:
