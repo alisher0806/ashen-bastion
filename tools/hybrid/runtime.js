@@ -1,8 +1,8 @@
 // Ashen Hybrid: presentation and input adapters; the Reforged simulation is unchanged.
 const HY_UI_KEY='ab_hybrid_ui_v1';
-const hy={paused:false,modal:null,modalBlock:false,modalReturn:null,snap:1,buyMode:1,preferences:{seen:{},hints:{}},lastTick:0,lastStats:'',rows:new Map(),scrolls:new Map(),selectedFloor:null,cardRef:null,dismissedCards:null,ready:false,repeatStop:null,drag:null,menu:false,waveKey:'',waveTotal:1,waveProgress:0};
+const hy={paused:false,modal:null,modalBlock:false,modalReturn:null,snap:1,buyMode:1,preferences:{seen:{},hints:{},shake:!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)},lastTick:0,lastStats:'',rows:new Map(),scrolls:new Map(),selectedFloor:null,cardRef:null,dismissedCards:null,ready:false,repeatStop:null,drag:null,menu:false,waveKey:'',waveTotal:1,waveProgress:0};
 const hyEl={};
-try{const v=JSON.parse(localStorage.getItem(HY_UI_KEY)||'null');if(v&&typeof v==='object'){hy.preferences={seen:{},hints:{},...v};hy.preferences.seen??={};hy.preferences.hints??={};hy.snap=[0,1,2].includes(v.snap)?v.snap:1;hy.buyMode=[1,10,'MAX'].includes(v.buyMode)?v.buyMode:1;}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(HY_UI_KEY)||'null');if(v&&typeof v==='object'){hy.preferences={seen:{},hints:{},...v};hy.preferences.seen??={};hy.preferences.hints??={};hy.preferences.shake=typeof v.shake==='boolean'?v.shake:!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);hy.snap=[0,1,2].includes(v.snap)?v.snap:1;hy.buyMode=[1,10,'MAX'].includes(v.buyMode)?v.buyMode:1;}}catch(e){}
 function hyT(text){return save.lang==='ru'?(HY_RU[text]||text):text;}
 function hyPref(){try{localStorage.setItem(HY_UI_KEY,JSON.stringify({...hy.preferences,snap:hy.snap,buyMode:hy.buyMode}));}catch(e){}}
 function hyText(el,text){if(el&&el.textContent!==String(text))el.textContent=String(text);}
