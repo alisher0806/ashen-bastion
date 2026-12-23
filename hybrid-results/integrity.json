@@ -39,7 +39,6 @@
     "useSkill": "62ea7055a1ade26f3bd73e2fdb8beedd1badd4a059d30245d9251c2f1decdfe6",
     "skillCD": "b874e822636991aade1cd9e5876a30e7f411cab7f978985165dc0c2b8f4091af",
     "specialAttack": "5eb2a488c1e6e246b3b5f8a7082a75a17505aff24b2f8a2edb857c6a112f4164",
-    "r4Sorties": "d39d039abdac422ed22ccf9cc0f1ac946b28c0fa4bb30895f214044c1e2ba677",
     "r4Director": "3bac2de5085d5e054061877a5d0d416152e24614a0e7fd2e8a1ed558a55ab345",
     "r4Migrate": "de83da0c1c80f2d0bae5c6b7a80920eb38655dbf04101d9f49ccc010eb204d26",
     "r4CompleteRebirth": "b60dc85cd1dc9ca1f68017e5ac0f228b03a12da7f678a55468d773b713c7e1e3",
@@ -52,7 +51,7 @@
     "setReserve": "ba91d775ef66dcfb18741247e92a93ae7f43bd29e1a0960ce8b5f085c1a1c876",
     "loadPreset": "37865cafa4abb983a034775aa7086dd234f0aca82c74d12308e9bdad0591de8d"
   },
-  "patch_count": 24,
+  "patch_count": 26,
   "ui_changes": [
     "<title>Ashen Bastion 4.0 - Reforged</title>",
     "<body>\n<canvas",
@@ -77,7 +76,9 @@
     "rewardOverlay.replaceChildren();command.inert=false;cv.inert=false;",
     "// Run the real fixed-step engine on isolated synthetic loadouts;",
     "r4Migrate();reset(false);initBattleUI();syncBattleUI(true);",
-    "window.ABTest={setSimulating:"
+    "window.ABTest={setSimulating:",
+    "w.x=Math.max(WALLX+30,Math.min(SORTIE_FRONT,w.x));w.ly=Math.max(4,Math.min(LANEH",
+    "const amp=Math.min(1,Math.max(0,st.shake)*3)*1.6;\n  const sx=Math.sin(t*55)*amp,"
   ],
-  "sha256": "ac4f0d5051f91de427eafc8c8684bb9c3ff4cd32f5dcc709152982c58961c3d7"
+  "sha256": "8014bdf6cb2fc1eed7fae8486ecff6d5ff5aa1799286ecfa2f1f8d58bda0ca05"
 }
