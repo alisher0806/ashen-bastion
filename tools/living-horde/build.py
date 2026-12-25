@@ -15,5 +15,8 @@ rep('name=ab43SpriteName(e,fr,legacyName),im=IMG[name]',"name=(e.type==='horde'|
 s=s.replace("n.startsWith('ab44_horde_')","(n.startsWith('ab44_horde_')||n.startsWith('lh45_'))")
 s=s.replace("name.startsWith('ab44_horde_')","(name.startsWith('ab44_horde_')||name.startsWith('lh45_'))")
 assert s.count("n.startsWith('lh45_')")==1 and s.count("name.startsWith('lh45_')")==2
+# Existing wall pile artwork is retained for unmerged climbers only. A merged
+# horde already has its own animated composite and must not be covered twice.
+rep("e.fac===fac&&e.st==='climb'&&e.hp>0);if(pile.length<3)", "e.fac===fac&&e.st==='climb'&&e.hp>0&&e.type!=='horde'&&!e.count);if(pile.length<3)")
 Path(sys.argv[2]).write_bytes(s.encode('utf8'))
 print('AB-003 built',len(s.encode('utf8')),'bytes')
