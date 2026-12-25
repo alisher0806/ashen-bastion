@@ -58,6 +58,7 @@ jobs:
                 p.screenshot(path=str(out/f'{w}x{h}.png'))
                 assert q['field']['width']>0 and q['field']['height']>0 and not q['overflow'] and q['upgrades']==16,q
                 assert q['atlas']==184,q
+                assert p.evaluate("typeof LH45_ATLAS==='undefined' || Object.keys(LH45_ATLAS).filter(k=>k.startsWith('lh45_')).length===288")
                 c.close()
               b.close()
             assert not report['errors'],report['errors']
@@ -91,9 +92,14 @@ jobs:
           def open_page(b,w,h,legacy=False):
             c=b.new_context(viewport={'width':w,'height':h},has_touch=w<960,is_mobile=w<600)
             if legacy:
-              c.add_init_script("""()=>{if(!sessionStorage.getItem('fixture')){sessionStorage.setItem('fixture','1');localStorage.setItem('ab2_save',JSON.stringify({stage:3,wave:4,coins:12345,lv:{rifle:8},lang:'ru',auto:false,mute:true,ts:0}));localStorage.setItem('ab2_account_v20',JSON.stringify({shards:17,best:85}));}}""")
+              c.add_init_script("""()=>{if(location.origin==='http://127.0.0.1:8766'&&!localStorage.getItem('ab-qa-fixture')){localStorage.setItem('ab-qa-fixture','1');localStorage.setItem('ab2_save',JSON.stringify({stage:3,wave:4,coins:12345,lv:{rifle:8},lang:'ru',auto:false,mute:true,ts:0}));localStorage.setItem('ab2_account_v20',JSON.stringify({shards:17,best:85}));}}""")
             p=c.new_page()
             p.on('pageerror',lambda e:report['errors'].append(str(e)))
+            if legacy:
+              p.route('**/qa-seed.html',lambda route:route.fulfill(status=200,content_type='text/html',body='<html></html>'))
+              p.goto('http://127.0.0.1:8766/qa-seed.html')
+              p.evaluate("""()=>{localStorage.clear();localStorage.setItem('ab2_save',JSON.stringify({stage:3,wave:4,coins:12345,lv:{rifle:8},lang:'ru',auto:false,mute:true,ts:0}));localStorage.setItem('ab2_account_v20',JSON.stringify({shards:17,best:85}));localStorage.setItem('ab-qa-fixture','1')}""")
+              assert p.evaluate("JSON.parse(localStorage.getItem('ab2_save')).stage") == 3
             p.goto(url,wait_until='load')
             p.wait_for_function('typeof loaded!=="undefined" && loaded>=names.length && !!window.ABTest && hy.ready',timeout=30000)
             p.evaluate('()=>{hy.paused=true;hySync(true)}')
@@ -133,9 +139,18 @@ jobs:
           finally:
             (out/'regression.json').write_text(json.dumps(report,indent=2))
           PY
+      - name: Living Horde reproducibility and browser regression
+        if: ${{ hashFiles('tools/living-horde/test.py') != '' }}
+        run: |
+          git fetch --no-tags origin 8b715276fd05e059700d2dab0ca3704c7ee85415
+          git show 8b715276fd05e059700d2dab0ca3704c7ee85415:index.html > baseline.html
+          python tools/living-horde/build.py baseline.html rebuilt.html
+          python -u tools/living-horde/test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: integration-smoke-qa
-          path: qa-results/
+          path: |
+            qa-results/
+            living-horde-results/
           retention-days: 14
