@@ -26,10 +26,10 @@ function lh45Layout(f,n,v,w,h){
   for(let j=0;j<count;j++,id++){
    const r=k=>lh45Rand(seed,id*17+k);
    const u=count===1?0:j/(count-1)*2-1;
-   const width=(layer===0?.64:layer===1?.83:.88)*(v===1?.91:1);
-   const x=w*.5+u*(w-27)*width*.5+(layer===1?3:layer===0?-4:0)+(r(0)-.5)*6+(v-1)*u*2;
+   const width=(layer===0?.76:layer===1?.96:.90)*(v===1?.87:1);
+   const x=w*.5+u*(w-22)*width*.5+(layer===1?4:layer===0?-5:0)+(r(0)-.5)*9+(v-1)*u*4;
    const depth=(layer===0?.64:layer===1?.79:.94);
-   const y=h*depth- Math.abs(u)*(v===2?6:3)+(r(1)-.5)*5;
+   const y=h*depth-Math.abs(u)*(v===2?9:4)+(r(1)-.5)*8+Math.sin(j*2.4+v*1.7+layer)*2;
    const model=(r(2)<.30?3:r(2)<.43?6:0)+Math.floor(r(3)*3);
    units.push({id,layer,x,y,model,phase:Math.floor(r(4)*8),sway:1+Math.floor(r(5)*2),hop:1+Math.floor(r(6)*2),beat:r(7)<.5?1:-1});
   }
@@ -39,7 +39,7 @@ function lh45Layout(f,n,v,w,h){
 function lh45Pose(f,u,k){
  const a=(k+u.phase)*LH45_TAU/8;
  // Orcs lurch, swarm ripples, cultists surge, skeletons march in offset cadence.
- const sx=f===0?Math.sin(a)*u.sway+Math.sin(2*a+u.id)*.7:f===1?Math.sin(a)*u.sway:f===2?Math.sin(a+u.layer)*u.sway:Math.sin(a)*.8;
+ const sx=f===0?Math.sin(a)*u.sway+Math.sin(2*a+u.id)*1.3:f===1?Math.sin(a)*u.sway+u.beat*Math.sin(2*a)*.6:f===2?Math.sin(a+u.layer)*u.sway:Math.sin(a)*.8;
  const sy=f===0?Math.sin(a+u.id*.37)*u.hop:f===1?-Math.abs(Math.sin(a))*u.hop:f===2?Math.cos(a)*u.hop:Math.sin(a)*.75;
  const step=(k+u.phase+(f===0?u.layer:0))%8<4?0:1;
  return {x:Math.round(u.x+sx),y:Math.round(u.y+sy),step};
