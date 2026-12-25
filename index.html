@@ -1614,7 +1614,7 @@ function draw(){
   for(const q of SOL){const f=st.flames[q.key];if(!f||st.t-f.t>.13)continue;
     ctx.save();ctx.translate(q.x+19,q.y-11);ctx.rotate(f.a);
     for(let i=0;i<25;i++){const u=(i/25+st.t*2)%1,x=u*f.range,w=3+u*23;rect(x,Math.sin(i*8+st.t*19)*w,8+u*13,4+u*7,['#ff572e','#ff9f45','#ffe08a'][i%3]);}ctx.restore();}
-  for(let fac=0;fac<4;fac++){const pile=E.filter(e=>e.fac===fac&&e.st==='climb'&&e.hp>0);if(pile.length<3)continue;
+  for(let fac=0;fac<4;fac++){const pile=E.filter(e=>e.fac===fac&&e.st==='climb'&&e.hp>0&&e.type!=='horde'&&!e.count);if(pile.length<3)continue;
     const n=pile.reduce((v,e)=>v+(e.count||1),0),h=Math.min(65,12+n*2);ctx.globalAlpha=.8;imgFit('ho'+fac+'_'+(1+Math.floor(t*5)%2),WALLX+17+fac*7,TB-h/2,h);ctx.globalAlpha=1;}
   drawBeam(true,pal);
   for(const s of st.strikes){const a=1-s.t/0.35;ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.fillRect(s.x-2,74,4,GY+50-74);ctx.fillStyle=BIO[st.loc].warp[0];ctx.globalAlpha=a*0.5;ctx.fillRect(s.x-5,74,10,GY+50-74);ctx.globalAlpha=1;}
@@ -2653,10 +2653,10 @@ function lh45Layout(f,n,v,w,h){
   for(let j=0;j<count;j++,id++){
    const r=k=>lh45Rand(seed,id*17+k);
    const u=count===1?0:j/(count-1)*2-1;
-   const width=(layer===0?.64:layer===1?.83:.88)*(v===1?.91:1);
-   const x=w*.5+u*(w-27)*width*.5+(layer===1?3:layer===0?-4:0)+(r(0)-.5)*6+(v-1)*u*2;
+   const width=(layer===0?.76:layer===1?.96:.90)*(v===1?.87:1);
+   const x=w*.5+u*(w-22)*width*.5+(layer===1?4:layer===0?-5:0)+(r(0)-.5)*9+(v-1)*u*4;
    const depth=(layer===0?.64:layer===1?.79:.94);
-   const y=h*depth- Math.abs(u)*(v===2?6:3)+(r(1)-.5)*5;
+   const y=h*depth-Math.abs(u)*(v===2?9:4)+(r(1)-.5)*8+Math.sin(j*2.4+v*1.7+layer)*2;
    const model=(r(2)<.30?3:r(2)<.43?6:0)+Math.floor(r(3)*3);
    units.push({id,layer,x,y,model,phase:Math.floor(r(4)*8),sway:1+Math.floor(r(5)*2),hop:1+Math.floor(r(6)*2),beat:r(7)<.5?1:-1});
   }
@@ -2666,7 +2666,7 @@ function lh45Layout(f,n,v,w,h){
 function lh45Pose(f,u,k){
  const a=(k+u.phase)*LH45_TAU/8;
  // Orcs lurch, swarm ripples, cultists surge, skeletons march in offset cadence.
- const sx=f===0?Math.sin(a)*u.sway+Math.sin(2*a+u.id)*.7:f===1?Math.sin(a)*u.sway:f===2?Math.sin(a+u.layer)*u.sway:Math.sin(a)*.8;
+ const sx=f===0?Math.sin(a)*u.sway+Math.sin(2*a+u.id)*1.3:f===1?Math.sin(a)*u.sway+u.beat*Math.sin(2*a)*.6:f===2?Math.sin(a+u.layer)*u.sway:Math.sin(a)*.8;
  const sy=f===0?Math.sin(a+u.id*.37)*u.hop:f===1?-Math.abs(Math.sin(a))*u.hop:f===2?Math.cos(a)*u.hop:Math.sin(a)*.75;
  const step=(k+u.phase+(f===0?u.layer:0))%8<4?0:1;
  return {x:Math.round(u.x+sx),y:Math.round(u.y+sy),step};
