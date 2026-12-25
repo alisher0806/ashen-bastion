@@ -69,6 +69,70 @@ jobs:
           finally:
             (out/'report.json').write_text(json.dumps(report,indent=2))
           PY
+      - name: Verify purchases, old saves, and real game scene rendering
+        run: |
+          python -m http.server 8766 --bind 127.0.0.1 >qa-results/regression-server.log 2>&1 &
+          python - <<'PY'
+          import json, time
+          from pathlib import Path
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          out=Path('qa-results')
+          url='http://127.0.0.1:8766/index.html?test'
+          for i in range(50):
+            try:
+              with urlopen(url,timeout=1): break
+            except OSError: time.sleep(.1)
+          report={'checks':[],'errors':[]}
+          def check(name,ok,data=None):
+            report['checks'].append({'name':name,'pass':bool(ok),'data':data})
+            print(('PASS ' if ok else 'FAIL ')+name,flush=True)
+            assert ok,(name,data)
+          def open_page(b,w,h,legacy=False):
+            c=b.new_context(viewport={'width':w,'height':h},has_touch=w<960,is_mobile=w<600)
+            if legacy:
+              c.add_init_script("""()=>{if(!sessionStorage.getItem('fixture')){sessionStorage.setItem('fixture','1');localStorage.setItem('ab2_save',JSON.stringify({stage:3,wave:4,coins:12345,lv:{rifle:8},lang:'ru',auto:false,mute:true,ts:0}));localStorage.setItem('ab2_account_v20',JSON.stringify({shards:17,best:85}));}}""")
+            p=c.new_page()
+            p.on('pageerror',lambda e:report['errors'].append(str(e)))
+            p.goto(url,wait_until='load')
+            p.wait_for_function('typeof loaded!=="undefined" && loaded>=names.length && !!window.ABTest && hy.ready',timeout=30000)
+            p.evaluate('()=>{hy.paused=true;hySync(true)}')
+            return c,p
+          try:
+            with sync_playwright() as pw:
+              b=pw.chromium.launch(headless=True)
+              c,p=open_page(b,390,844,True)
+              s=p.evaluate("""()=>({stage:save.stage,wave:save.wave,rifle:save.lv.rifle,lang:save.lang,version:save.schemaVersion,coins:save.coins,shards:meta.shards,backup:!!localStorage.getItem('ab4_backup_save')})""")
+              check('Legacy run and account loaded',s['stage']==3 and s['wave']==4 and s['rifle']==8 and s['lang']=='ru' and s['version']==4 and s['coins']>0 and s['shards']==17 and s['backup'],s)
+              p.evaluate('()=>{persist();metaPersist()}')
+              p.reload(wait_until='load')
+              p.wait_for_function('typeof loaded!=="undefined" && loaded>=names.length && !!window.ABTest && hy.ready',timeout=30000)
+              p.evaluate('()=>{hy.paused=true}')
+              t=p.evaluate("""()=>({stage:save.stage,wave:save.wave,rifle:save.lv.rifle,lang:save.lang,version:save.schemaVersion,coins:save.coins,shards:meta.shards,backup:!!localStorage.getItem('ab4_backup_save')})""")
+              check('Migrated save survives real reload',s==t,{'before':s,'after':t})
+              c.close()
+              for w,h in [(390,844),(1366,768)]:
+                c,p=open_page(b,w,h)
+                p.evaluate("""()=>{let s=ABTest.newSave(),m=ABTest.newMeta();s.mute=true;s.auto=false;s.coins=10000000;s.stage=9;s.wave=4;ABTest.replaceState(s,m);hy.paused=true;hy.preferences.hints={welcome:true,manual:true,sortie:true};document.getElementById('hyHint')?.remove();hySync(true)}""")
+                q=p.evaluate("""()=>{let before=hyEl.field.getBoundingClientRect().height;let a=[];for(const n of [0,1,2]){hySetSnap(n);a.push(hyEl.field.getBoundingClientRect().height)}return {before,a,scrollable:hyEl.list.scrollHeight>hyEl.list.clientHeight}}""")
+                check(f'{w}: fixed battlefield and scrollable upgrades',q['before']>0 and max(abs(x-q['before']) for x in q['a'])<=1 and q['scrollable'],q)
+                for mode in [1,10,'MAX']:
+                  q=p.evaluate("""mode=>{save.coins=10000000;hy.buyMode=mode;hy.lastStats='';hySync(true);let lv=save.lv.beam,coins=save.coins,quote=hyQuote('beam'),ok=hyBuy('beam');return {ok,n:quote.n,cost:quote.cost,levels:save.lv.beam-lv,spent:coins-save.coins}}""",mode)
+                  check(f'{w}: purchase {mode}',q['ok'] and q['n']>0 and q['levels']==q['n'] and abs(q['spent']-q['cost'])<.001,q)
+                q=p.evaluate("""()=>{st.ws='spawn';st.queue=[];st.spawnT=100;let results=[];for(let i=0;i<BIO.length;i++){st.loc=i;st.prev=(i+13)%14;st.tr=.5;st.t=21.5;st.bx=245;st.rx=245;draw();let d=ctx.getImageData(0,0,cv.width,cv.height).data,colors=new Set();for(let k=0;k<d.length;k+=4000)colors.add(d[k]+','+d[k+1]+','+d[k+2]);results.push({region:i,colors:colors.size});}return results}""")
+                check(f'{w}: all 14 real game regions render',len(q)==14 and all(x['colors']>10 for x in q),q)
+                p.screenshot(path=str(out/f'regression-{w}.png'))
+                c.close()
+              b.close()
+            check('No uncaught JavaScript exceptions',not report['errors'],report['errors'])
+            report['status']='passed'
+          except Exception as e:
+            report['status']='failed'
+            report['failure']=repr(e)
+            raise
+          finally:
+            (out/'regression.json').write_text(json.dumps(report,indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
