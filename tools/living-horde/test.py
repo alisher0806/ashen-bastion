@@ -27,7 +27,9 @@ def init(p,path):
 def battle(p,f,n):
  return p.evaluate("""([f,n])=>{
  E=[];PR=[];merging=[];WRS=[];let initial=0;
- for(let i=0;i<n;i++){spawnEnemy('crawler',f);const e=E.at(-1);e.x=230+i%5;e.ly=12+i%4*7;e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=e.sy-5;e.st='walk';e.t=2;e.ph=.123456+i*.013;e.hp=e.max=100+i;e.dmg=3+i/10;initial+=e.hp;}
+ // Identical deterministic RNG in baseline and candidate; include elite crawlers.
+ const random=Math.random;let seed=123456+f*100+n;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ try{for(let i=0;i<n;i++){spawnEnemy('crawler',f);const e=E.at(-1);e.x=230+i%5;e.ly=12+i%4*7;e.sy=LANE0+e.ly;e.dy=e.sy;e.cy=e.sy-5;e.st='walk';e.t=2;e.ph=.123456+i*.013;e.hp=e.max=100+i;e.dmg=3+i/10;e.el=i%7===0;initial+=e.hp;}}finally{Math.random=random;}
  mergeCrowds();const h=E[0];if(!h||h.type!=='horde')return {error:'merge failed',entities:E.length};
  let pooled=h.hp+h.survivors.reduce((a,e)=>a+e.hp,0);
  let result={entities:E.length,count:h.count,initial,pooled,hp:h.hp,max:h.max,dmg:h.dmg,gold:h.gold,survivors:h.survivors.length};
@@ -53,7 +55,7 @@ with sync_playwright() as pw:
   for f in range(4):
    for n in (10,15,20):
     a=battle(p,f,n);z=battle(bp,f,n)
-    check(a==z and a.get('entities')==1 and a.get('count')==n and a.get('initial')==a.get('pooled'),f'f{f} n{n}: identical merge, HP, damage, rewards and survivor count',a)
+    check(a==z and a.get('entities')==1 and a.get('count')==n and a.get('initial')==a.get('pooled'),f'f{f} n{n}: identical merge, HP, damage, rewards and survivor count',{'candidate':a,'baseline':z})
     q=p.evaluate("""()=>{const e=E[0];let names=[],draws=[];for(let k=0;k<8;k++){st.t=2+(k+.1)/LH45_FPS[e.fac];names.push(lh45SpriteName(e,st.t));ctx.imageSmoothingEnabled=true;drawEnemy(e);draws.push(ctx.imageSmoothingEnabled);}return {unique:new Set(names).size,state:e.st,restored:draws.every(Boolean),hp:e.hp,entities:E.length}}""")
     check(q['unique']==8 and q['state']=='wait' and q['restored'] and q['entities']==1 and q['hp']==a['hp'],f'f{f} n{n}: stationary animation, unchanged entity and Canvas state',q)
     s=p.evaluate("""()=>{let e=E[0],old=e.survivors.reduce((v,x)=>v+x.hp,0);E=[];releaseCrowd(e);return {count:E.length,hp:E.reduce((v,x)=>v+x.hp,0),expected:old}}""")
