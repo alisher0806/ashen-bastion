@@ -1,0 +1,77 @@
+name: Integration smoke QA
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check script syntax
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),s=fs.readFileSync('index.html','utf8');
+          const scripts=[...s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+          if(!scripts.length) throw Error('No script');
+          for(const m of scripts)new Function(m[1]);
+          JS
+      - name: Install Chromium
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Test exact checkout over HTTP
+        run: |
+          mkdir -p qa-results
+          python -m http.server 8765 --bind 127.0.0.1 >qa-results/server.log 2>&1 &
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out=Path('qa-results')
+          report={'blob':None,'viewports':[],'errors':[]}
+          raw=Path('index.html').read_bytes()
+          report['blob']=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          try:
+            with sync_playwright() as pw:
+              b=pw.chromium.launch(headless=True)
+              for w,h in [(320,568),(390,844),(440,956),(768,1024),(844,390),(1366,768),(1920,1080)]:
+                c=b.new_context(viewport={'width':w,'height':h},has_touch=w<960,is_mobile=w<600)
+                p=c.new_page()
+                p.on('pageerror',lambda e:report['errors'].append(str(e)))
+                p.goto('http://127.0.0.1:8765/index.html?test',wait_until='load')
+                p.wait_for_function('typeof loaded!=="undefined" && loaded>=names.length && !!window.ABTest && hy.ready',timeout=30000)
+                p.evaluate('()=>{hy.paused=true;hySync(true);draw()}')
+                q=p.evaluate("""()=>({field:document.getElementById('hyField').getBoundingClientRect().toJSON(),overflow:document.documentElement.scrollWidth>innerWidth,upgrades:document.querySelectorAll('.hy-upgrade').length,atlas:typeof AB44_DATA==='undefined'?0:AB44_DATA.length})""")
+                report['viewports'].append({'size':[w,h],**q})
+                p.screenshot(path=str(out/f'{w}x{h}.png'))
+                assert q['field']['width']>0 and q['field']['height']>0 and not q['overflow'] and q['upgrades']==16,q
+                assert q['atlas']==184,q
+                c.close()
+              b.close()
+            assert not report['errors'],report['errors']
+            report['status']='passed'
+          except Exception as e:
+            report['status']='failed'
+            report['failure']=repr(e)
+            raise
+          finally:
+            (out/'report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-smoke-qa
+          path: qa-results/
+          retention-days: 14
